@@ -31,7 +31,6 @@ public sealed class SellerAvatarView : ContentView
         {
             WidthRequest = 46,
             HeightRequest = 46,
-            StrokeThickness = 0,
             BackgroundColor = Color.FromArgb("#E2F1F1"),
             Stroke = Color.FromArgb("#E4E9E7"),
             StrokeThickness = 1,

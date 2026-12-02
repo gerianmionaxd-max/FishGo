@@ -695,11 +695,11 @@ public class BuyerHomePage : ContentPage
         flashBadge.TranslationY = 6;
 
         await Task.WhenAll(
-            flashBadge.FadeTo(1, 140),
-            flashBadge.TranslateTo(0, 0, 140, Easing.CubicOut));
+            flashBadge.FadeToAsync(1, 140),
+            flashBadge.TranslateToAsync(0, 0, 140, Easing.CubicOut));
 
         await Task.Delay(1900);
-        await flashBadge.FadeTo(0, 220);
+        await flashBadge.FadeToAsync(0, 220);
     }
 
     // ---------- Product sheet ----------
@@ -715,8 +715,8 @@ public class BuyerHomePage : ContentPage
         sheet.TranslationY = 240;
 
         _ = Task.WhenAll(
-            overlay.FadeTo(1, 160),
-            sheet.TranslateTo(0, 0, 220, Easing.CubicOut));
+            overlay.FadeToAsync(1, 160),
+            sheet.TranslateToAsync(0, 0, 220, Easing.CubicOut));
     }
 
     private void RenderSheet()
@@ -924,8 +924,8 @@ public class BuyerHomePage : ContentPage
         }
 
         await Task.WhenAll(
-            overlay.FadeTo(0, 140),
-            sheet.TranslateTo(0, 240, 180, Easing.CubicIn));
+            overlay.FadeToAsync(0, 140),
+            sheet.TranslateToAsync(0, 240, 180, Easing.CubicIn));
 
         overlay.IsVisible = false;
         sheetProduct = null;
