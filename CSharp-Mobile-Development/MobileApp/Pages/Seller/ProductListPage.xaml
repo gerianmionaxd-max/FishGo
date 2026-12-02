@@ -4,134 +4,167 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="MobileApp.Pages.Seller.ProductListPage"
     Shell.NavBarIsVisible="False"
-    BackgroundColor="{StaticResource Background}">
+    BackgroundColor="{StaticResource Canvas}">
 
     <Grid RowDefinitions="Auto,*,Auto">
 
-        <!-- Header -->
+        <!-- ============================================================
+             HEADER
+             ============================================================ -->
         <VerticalStackLayout Grid.Row="0"
-                             Padding="22,30,22,18"
-                             Spacing="6">
+                             Padding="20,52,20,14"
+                             Spacing="4">
 
-            <Label Text="MY INVENTORY"
-                   FontSize="12"
-                   CharacterSpacing="1.5"
-                   TextColor="{StaticResource Secondary}"
-                   FontAttributes="Bold" />
+            <Label Text="INVENTORY" Style="{StaticResource MicroLabel}" />
 
-            <Label Text="Seafood Products"
-                   Style="{StaticResource PageTitle}" />
+            <Label Text="Seafood products" Style="{StaticResource PageTitle}" />
 
-            <Label Text="Manage your seafood listings and stock."
+            <Label Text="Every listing buyers can see today."
                    Style="{StaticResource Description}" />
 
             <Grid ColumnDefinitions="*,Auto"
+                  ColumnSpacing="10"
                   Margin="0,12,0,0">
-                <Label x:Name="ProductCountLabel"
-                       Text="0 products"
-                       FontSize="13"
-                       TextColor="{StaticResource MutedText}"
-                       VerticalOptions="Center" />
+
+                <Border BackgroundColor="{StaticResource SurfaceMuted}"
+                        StrokeThickness="0"
+                        Padding="11,6"
+                        HorizontalOptions="Start"
+                        VerticalOptions="Center">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="9" />
+                    </Border.StrokeShape>
+
+                    <Label x:Name="ProductCountLabel"
+                           Text="0 products"
+                           FontSize="11.5"
+                           FontFamily="OpenSansSemibold"
+                           TextColor="{StaticResource InkSoft}" />
+                </Border>
 
                 <Button Grid.Column="1"
-                        Text="+ Add Product"
-                        Style="{StaticResource PrimaryButton}"
+                        Text="Add product"
+                        Style="{StaticResource SmallButton}"
+                        HeightRequest="38"
+                        CornerRadius="12"
+                        Padding="16,0"
                         Clicked="OnAddProductClicked" />
             </Grid>
-
         </VerticalStackLayout>
 
-        <!-- Product List -->
+        <!-- ============================================================
+             LIST
+             ============================================================ -->
         <CollectionView Grid.Row="1"
                         x:Name="ProductsCollection"
-                        Margin="18,0"
+                        Margin="16,4,16,0"
                         SelectionMode="None">
 
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
+            </CollectionView.ItemsLayout>
+
             <CollectionView.EmptyView>
-                <VerticalStackLayout
-                    VerticalOptions="Center"
-                    HorizontalOptions="Center"
-                    Spacing="12"
-                    Padding="30">
+                <VerticalStackLayout VerticalOptions="Center"
+                                     HorizontalOptions="Center"
+                                     Spacing="10"
+                                     Padding="34,40">
 
-                    <Label Text="🐟"
-                           FontSize="55"
+                    <Image Source="ic_fish_muted.png"
+                           HeightRequest="42"
+                           WidthRequest="42"
                            HorizontalOptions="Center" />
 
-                    <Label Text="No products yet"
-                           FontSize="19"
-                           FontAttributes="Bold"
-                           TextColor="{StaticResource HeadingText}"
+                    <Label Text="No listings yet"
+                           FontSize="17"
+                           FontFamily="OpenSansSemibold"
+                           TextColor="{StaticResource Ink}"
                            HorizontalOptions="Center" />
 
-                    <Label Text="Add your first seafood product to start building your inventory."
+                    <Label Text="Add your first catch — a name, a price per kilo and a photo is all it takes."
                            Style="{StaticResource Description}"
                            HorizontalTextAlignment="Center" />
-
                 </VerticalStackLayout>
             </CollectionView.EmptyView>
 
             <CollectionView.ItemTemplate>
                 <DataTemplate>
-                    <Border
-                        BackgroundColor="{StaticResource CardBackground}"
-                        StrokeThickness="0"
-                        Padding="12"
-                        Margin="0,0,0,12"
-                        StrokeShape="RoundRectangle 16">
+                    <Border BackgroundColor="{StaticResource Surface}"
+                            Stroke="{StaticResource Line}"
+                            StrokeThickness="1"
+                            Padding="10"
+                            StrokeShape="RoundRectangle 16">
 
-                        <Grid ColumnDefinitions="105,*"
-                              ColumnSpacing="14">
+                        <Grid ColumnDefinitions="82,*,Auto" ColumnSpacing="12">
 
-                            <Border Grid.Column="0"
-                                    HeightRequest="105"
-                                    WidthRequest="105"
-                                    BackgroundColor="{StaticResource InputBackground}"
+                            <Border BackgroundColor="{StaticResource SurfaceMuted}"
                                     StrokeThickness="0"
+                                    HeightRequest="82"
+                                    WidthRequest="82"
                                     StrokeShape="RoundRectangle 12">
 
-                                <Image Source="{Binding ImageUrl}"
-                                       Aspect="AspectFill" />
+                                <Grid>
+                                    <Image Source="ic_fish_muted.png"
+                                           HeightRequest="26"
+                                           WidthRequest="26"
+                                           Opacity="0.5" />
 
+                                    <Image Source="{Binding ImageUrl}"
+                                           Aspect="AspectFill" />
+                                </Grid>
                             </Border>
 
-                            <VerticalStackLayout
-                                Grid.Column="1"
-                                Spacing="5"
-                                VerticalOptions="Center">
-
-                                <Label Text="{Binding ProductName}"
-                                       FontSize="16"
-                                       FontAttributes="Bold"
-                                       TextColor="{StaticResource HeadingText}" />
+                            <VerticalStackLayout Grid.Column="1"
+                                                 Spacing="3"
+                                                 VerticalOptions="Center">
 
                                 <Label Text="{Binding Category}"
-                                       FontSize="12"
-                                       TextColor="{StaticResource Secondary}" />
+                                       FontSize="10"
+                                       CharacterSpacing="1.2"
+                                       FontFamily="OpenSansSemibold"
+                                       TextColor="{StaticResource Accent}"
+                                       TextTransform="Uppercase" />
+
+                                <Label Text="{Binding ProductName}"
+                                       FontSize="15"
+                                       FontFamily="OpenSansSemibold"
+                                       TextColor="{StaticResource Ink}"
+                                       LineBreakMode="TailTruncation"
+                                       MaxLines="2" />
 
                                 <Label Text="{Binding PriceDisplay}"
-                                       FontSize="16"
-                                       FontAttributes="Bold"
-                                       TextColor="{StaticResource Primary}" />
+                                       FontSize="14.5"
+                                       CharacterSpacing="-0.2"
+                                       FontFamily="OpenSansSemibold"
+                                       TextColor="{StaticResource Ink}" />
 
                                 <Label Text="{Binding StockDisplay}"
-                                       FontSize="12"
-                                       TextColor="{StaticResource BodyText}" />
+                                       FontSize="11.5"
+                                       TextColor="{StaticResource InkMuted}" />
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Column="2"
+                                                 Spacing="8"
+                                                 VerticalOptions="Center"
+                                                 HorizontalOptions="End">
+
+                                <Button Text="Edit"
+                                        FontSize="11.5"
+                                        HeightRequest="32"
+                                        CornerRadius="10"
+                                        Padding="12,0"
+                                        BackgroundColor="Transparent"
+                                        TextColor="{StaticResource Ink}"
+                                        BorderColor="{StaticResource LineStrong}"
+                                        BorderWidth="1"
+                                        Clicked="OnEditProductClicked" />
 
                                 <Label Text="{Binding AvailabilityDisplay}"
-                                       FontSize="11"
-                                       FontAttributes="Bold"
-                                       TextColor="{StaticResource Secondary}" />
-
-
-                                   <Button Text="Edit Product"
-                                   FontSize="12"
-                                   HeightRequest="38"
-                                   WidthRequest="115"
-                                   HorizontalOptions="Start"
-                                   Style="{StaticResource SecondaryButton}"
-                                   Clicked="OnEditProductClicked" />
-
+                                       FontSize="9"
+                                       CharacterSpacing="1"
+                                       FontFamily="OpenSansSemibold"
+                                       TextColor="{StaticResource InkMuted}"
+                                       HorizontalTextAlignment="End" />
                             </VerticalStackLayout>
 
                         </Grid>
@@ -141,7 +174,7 @@
 
         </CollectionView>
 
-<!-- Shared Seller Navigation -->
+        <!-- Shared Seller Navigation -->
         <ContentView x:Name="BottomNavigationHost" Grid.Row="2" />
     </Grid>
 </ContentPage>

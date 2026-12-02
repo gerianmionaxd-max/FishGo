@@ -1,0 +1,386 @@
+
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="MobileApp.Pages.Auth.AuthPage"
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="{StaticResource Canvas}">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- ============================================================
+             HERO · deep-sea panel, brand mark, one line of promise
+             ============================================================ -->
+        <Border Grid.Row="0"
+                Background="{StaticResource SeaGradient}"
+                StrokeThickness="0"
+                Padding="24,58,24,34">
+
+            <VerticalStackLayout Spacing="18">
+
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Image Source="brand_mark.png"
+                           HeightRequest="42"
+                           WidthRequest="54"
+                           Aspect="AspectFit"
+                           VerticalOptions="Center" />
+
+                    <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                        <Label Text="FishGo"
+                               FontSize="21"
+                               FontFamily="OpenSansSemibold"
+                               CharacterSpacing="-0.3"
+                               TextColor="{StaticResource White}" />
+                        <Label Text="GENERAL SANTOS FISH PORT"
+                               FontSize="9"
+                               CharacterSpacing="1.6"
+                               FontFamily="OpenSansSemibold"
+                               TextColor="#9FC3CD" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Fresh catch,&#10;delivered."
+                           FontSize="30"
+                           LineHeight="1.15"
+                           CharacterSpacing="-0.6"
+                           FontFamily="OpenSansSemibold"
+                           TextColor="{StaticResource White}" />
+
+                    <Label Text="Order today's haul straight from the port — buyer or seller, one account."
+                           FontSize="13"
+                           LineHeight="1.4"
+                           TextColor="#BCD5DC" />
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- ============================================================
+             SHEET · white panel lifting over the hero
+             ============================================================ -->
+        <Border Grid.Row="1"
+                BackgroundColor="{StaticResource Surface}"
+                StrokeThickness="0"
+                Margin="0,-24,0,0"
+                Padding="0">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="26,26,0,0" />
+            </Border.StrokeShape>
+
+            <ScrollView>
+                <VerticalStackLayout Padding="24,26,24,32" Spacing="20">
+
+                    <!-- Mode switcher: Sign in / Create account -->
+                    <Border BackgroundColor="{StaticResource SurfaceMuted}"
+                            StrokeThickness="0"
+                            Padding="4"
+                            HeightRequest="46">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="14" />
+                        </Border.StrokeShape>
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                            <Border x:Name="LoginTabBorder"
+                                    BackgroundColor="{StaticResource Surface}"
+                                    StrokeThickness="0"
+                                    Padding="0">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="11" />
+                                </Border.StrokeShape>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnModeTapped" CommandParameter="login" />
+                                </Border.GestureRecognizers>
+
+                                <Label x:Name="LoginTabLabel"
+                                       Text="Sign in"
+                                       FontSize="13"
+                                       FontFamily="OpenSansSemibold"
+                                       TextColor="{StaticResource Ink}"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center" />
+                            </Border>
+
+                            <Border x:Name="RegisterTabBorder"
+                                    Grid.Column="1"
+                                    BackgroundColor="Transparent"
+                                    StrokeThickness="0"
+                                    Padding="0">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="11" />
+                                </Border.StrokeShape>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnModeTapped" CommandParameter="register" />
+                                </Border.GestureRecognizers>
+
+                                <Label x:Name="RegisterTabLabel"
+                                       Text="Create account"
+                                       FontSize="13"
+                                       FontFamily="OpenSansRegular"
+                                       TextColor="{StaticResource InkMuted}"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center" />
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- Role switcher -->
+                    <VerticalStackLayout Spacing="9">
+                        <Label Text="I am a" Style="{StaticResource MicroLabel}" />
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <Border x:Name="BuyerRoleBorder"
+                                    BackgroundColor="{StaticResource Surface}"
+                                    Stroke="{StaticResource Primary}"
+                                    StrokeThickness="1.5"
+                                    Padding="14,11">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="14" />
+                                </Border.StrokeShape>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnRoleTapped" CommandParameter="buyer" />
+                                </Border.GestureRecognizers>
+
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+                                    <Image x:Name="BuyerRoleIcon"
+                                           Source="ic_basket_teal.png"
+                                           HeightRequest="18"
+                                           WidthRequest="18"
+                                           VerticalOptions="Center" />
+                                    <Label x:Name="BuyerRoleLabel"
+                                           Grid.Column="1"
+                                           Text="Buyer"
+                                           FontSize="13"
+                                           FontFamily="OpenSansSemibold"
+                                           TextColor="{StaticResource Ink}"
+                                           VerticalOptions="Center" />
+                                </Grid>
+                            </Border>
+
+                            <Border x:Name="SellerRoleBorder"
+                                    Grid.Column="1"
+                                    BackgroundColor="{StaticResource Surface}"
+                                    Stroke="{StaticResource Line}"
+                                    StrokeThickness="1"
+                                    Padding="14,11">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="14" />
+                                </Border.StrokeShape>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnRoleTapped" CommandParameter="seller" />
+                                </Border.GestureRecognizers>
+
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+                                    <Image x:Name="SellerRoleIcon"
+                                           Source="ic_store_muted.png"
+                                           HeightRequest="18"
+                                           WidthRequest="18"
+                                           VerticalOptions="Center" />
+                                    <Label x:Name="SellerRoleLabel"
+                                           Grid.Column="1"
+                                           Text="Seller"
+                                           FontSize="13"
+                                           FontFamily="OpenSansRegular"
+                                           TextColor="{StaticResource InkMuted}"
+                                           VerticalOptions="Center" />
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </VerticalStackLayout>
+
+                    <!-- Heading for the current mode -->
+                    <VerticalStackLayout Spacing="4">
+                        <Label x:Name="FormTitleLabel"
+                               Text="Welcome back"
+                               Style="{StaticResource PageTitle}" />
+                        <Label x:Name="FormSubtitleLabel"
+                               Text="Sign in to keep browsing today's catch."
+                               Style="{StaticResource Description}" />
+                    </VerticalStackLayout>
+
+                    <!-- Registration-only identity fields -->
+                    <VerticalStackLayout x:Name="RegisterFieldsLayout"
+                                         Spacing="16"
+                                         IsVisible="False">
+
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="Full name" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource InputShell}">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                    <Image Source="ic_user_muted.png"
+                                           HeightRequest="18" WidthRequest="18"
+                                           VerticalOptions="Center" />
+                                    <Entry x:Name="FullNameEntry"
+                                           Grid.Column="1"
+                                           Placeholder="Juan Dela Cruz"
+                                           Style="{StaticResource InputField}" />
+                                </Grid>
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="Mobile number" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource InputShell}">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                    <Label Text="+63"
+                                           FontSize="15"
+                                           TextColor="{StaticResource InkMuted}"
+                                           VerticalOptions="Center" />
+                                    <Entry x:Name="PhoneEntry"
+                                           Grid.Column="1"
+                                           Placeholder="917 000 0000"
+                                           Keyboard="Telephone"
+                                           Style="{StaticResource InputField}" />
+                                </Grid>
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout x:Name="BusinessNameBlock"
+                                             Spacing="8"
+                                             IsVisible="False">
+                            <Label Text="Store name" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource InputShell}">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                    <Image Source="ic_store_muted.png"
+                                           HeightRequest="18" WidthRequest="18"
+                                           VerticalOptions="Center" />
+                                    <Entry x:Name="BusinessNameEntry"
+                                           Grid.Column="1"
+                                           Placeholder="e.g. Dela Cruz Fresh Catch"
+                                           Style="{StaticResource InputField}" />
+                                </Grid>
+                            </Border>
+                        </VerticalStackLayout>
+
+                    </VerticalStackLayout>
+
+                    <!-- Credentials -->
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Email" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource InputShell}">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                <Image Source="ic_mail_muted.png"
+                                       HeightRequest="18" WidthRequest="18"
+                                       VerticalOptions="Center" />
+                                <Entry x:Name="EmailEntry"
+                                       Grid.Column="1"
+                                       Placeholder="you@email.com"
+                                       Keyboard="Email"
+                                       Style="{StaticResource InputField}" />
+                            </Grid>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="8">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="Password" Style="{StaticResource FieldLabel}" />
+                            <Label x:Name="PasswordHintLabel"
+                                   Grid.Column="1"
+                                   Text="At least 8 characters"
+                                   FontSize="11"
+                                   TextColor="{StaticResource InkMuted}"
+                                   IsVisible="False" />
+                        </Grid>
+
+                        <Border Style="{StaticResource InputShell}">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                <Image Source="ic_lock_muted.png"
+                                       HeightRequest="18" WidthRequest="18"
+                                       VerticalOptions="Center" />
+                                <Entry x:Name="PasswordEntry"
+                                       Grid.Column="1"
+                                       Placeholder="••••••••"
+                                       IsPassword="True"
+                                       Style="{StaticResource InputField}" />
+                                <ImageButton x:Name="PasswordRevealButton"
+                                             Grid.Column="2"
+                                             Source="ic_eye_muted.png"
+                                             Style="{StaticResource IconButton}"
+                                             HeightRequest="34"
+                                             WidthRequest="34"
+                                             Clicked="OnRevealPasswordClicked" />
+                            </Grid>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Confirmation only exists while creating an account -->
+                    <VerticalStackLayout x:Name="ConfirmPasswordBlock"
+                                         Spacing="8"
+                                         IsVisible="False">
+                        <Label Text="Confirm password" Style="{StaticResource FieldLabel}" />
+
+                        <Border Style="{StaticResource InputShell}">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                <Image Source="ic_lock_muted.png"
+                                       HeightRequest="18" WidthRequest="18"
+                                       VerticalOptions="Center" />
+                                <Entry x:Name="ConfirmPasswordEntry"
+                                       Grid.Column="1"
+                                       Placeholder="Repeat your password"
+                                       IsPassword="True"
+                                       Style="{StaticResource InputField}" />
+                            </Grid>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Inline error, no modal dialogs -->
+                    <Border x:Name="ErrorBanner"
+                            BackgroundColor="{StaticResource DangerSoft}"
+                            StrokeThickness="0"
+                            Padding="14,12"
+                            IsVisible="False">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12" />
+                        </Border.StrokeShape>
+
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                            <Image Source="ic_x_muted.png"
+                                   HeightRequest="16" WidthRequest="16"
+                                   VerticalOptions="Start"
+                                   Margin="0,1,0,0" />
+                            <Label x:Name="ErrorLabel"
+                                   Grid.Column="1"
+                                   FontSize="13"
+                                   LineHeight="1.35"
+                                   TextColor="{StaticResource Danger}" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Primary action -->
+                    <VerticalStackLayout Spacing="12">
+                        <Button x:Name="SubmitButton"
+                                Text="Sign in"
+                                Style="{StaticResource PrimaryButton}"
+                                Clicked="OnSubmitClicked" />
+
+                        <ActivityIndicator x:Name="BusyIndicator"
+                                           IsRunning="False"
+                                           IsVisible="False"
+                                           HeightRequest="20" />
+
+                        <Label x:Name="FinePrintLabel"
+                               Text="Track orders, save favourites and reorder the catch you love."
+                               FontSize="12"
+                               LineHeight="1.4"
+                               HorizontalTextAlignment="Center"
+                               TextColor="{StaticResource InkMuted}" />
+                    </VerticalStackLayout>
+
+                    <BoxView Style="{StaticResource Hairline}" />
+
+                    <Label x:Name="ModeSwitchLink"
+                           Text="New to FishGo? Create an account"
+                           FontSize="13"
+                           FontFamily="OpenSansSemibold"
+                           HorizontalTextAlignment="Center"
+                           TextColor="{StaticResource Accent}">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnModeLinkTapped" />
+                        </Label.GestureRecognizers>
+                    </Label>
+
+                </VerticalStackLayout>
+            </ScrollView>
+        </Border>
+    </Grid>
+</ContentPage>

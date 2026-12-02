@@ -162,7 +162,7 @@ public partial class SellerAnalyticsPage : ContentPage, IQueryAttributable
             {
                 Text = "No sales data available yet.",
                 FontSize = 13,
-                TextColor = Color.FromArgb("#91A4AE"),
+                TextColor = Color.FromArgb("#8DA2A8"),
                 HorizontalTextAlignment = TextAlignment.Center
             });
 
@@ -180,7 +180,7 @@ public partial class SellerAnalyticsPage : ContentPage, IQueryAttributable
             {
                 Text = item.Date,
                 FontSize = 11,
-                TextColor = Color.FromArgb("#526875"),
+                TextColor = Color.FromArgb("#4F6B75"),
                 VerticalOptions = LayoutOptions.Center,
                 WidthRequest = 55
             };
@@ -188,8 +188,8 @@ public partial class SellerAnalyticsPage : ContentPage, IQueryAttributable
             var progressBar = new ProgressBar
             {
                 Progress = (double)(item.Revenue / maximumRevenue),
-                ProgressColor = Color.FromArgb("#087E8B"),
-                BackgroundColor = Color.FromArgb("#E2EDF0"),
+                ProgressColor = Color.FromArgb("#0E7C86"),
+                BackgroundColor = Color.FromArgb("#EEF2F1"),
                 VerticalOptions = LayoutOptions.Center
             };
 
@@ -198,7 +198,7 @@ public partial class SellerAnalyticsPage : ContentPage, IQueryAttributable
                 Text = $"₱{item.Revenue:N0}",
                 FontSize = 11,
                 FontAttributes = FontAttributes.Bold,
-                TextColor = Color.FromArgb("#073B5C"),
+                TextColor = Color.FromArgb("#0C2E3C"),
                 VerticalOptions = LayoutOptions.Center,
                 HorizontalTextAlignment = TextAlignment.End,
                 WidthRequest = 65
@@ -236,7 +236,7 @@ public partial class SellerAnalyticsPage : ContentPage, IQueryAttributable
             {
                 Text = "No completed sales available yet.",
                 FontSize = 13,
-                TextColor = Color.FromArgb("#91A4AE"),
+                TextColor = Color.FromArgb("#8DA2A8"),
                 HorizontalTextAlignment = TextAlignment.Center
             });
 
@@ -249,11 +249,12 @@ public partial class SellerAnalyticsPage : ContentPage, IQueryAttributable
         {
             var rankLabel = new Label
             {
-                Text = $"#{rank}",
-                FontSize = 15,
-                FontAttributes = FontAttributes.Bold,
-                TextColor = Color.FromArgb("#087E8B"),
-                WidthRequest = 35,
+                Text = rank.ToString("00"),
+                FontSize = 12,
+                CharacterSpacing = 0.5,
+                FontFamily = "OpenSansSemibold",
+                TextColor = Color.FromArgb("#8DA2A8"),
+                WidthRequest = 26,
                 VerticalOptions = LayoutOptions.Center
             };
 
@@ -261,15 +262,15 @@ public partial class SellerAnalyticsPage : ContentPage, IQueryAttributable
             {
                 Text = product.ProductName,
                 FontSize = 14,
-                FontAttributes = FontAttributes.Bold,
-                TextColor = Color.FromArgb("#073B5C")
+                FontFamily = "OpenSansSemibold",
+                TextColor = Color.FromArgb("#0C2E3C")
             };
 
             var quantityLabel = new Label
             {
                 Text = $"{product.QuantitySoldKg:N2} kg sold",
                 FontSize = 11,
-                TextColor = Color.FromArgb("#91A4AE")
+                TextColor = Color.FromArgb("#8DA2A8")
             };
 
             var productInfo = new VerticalStackLayout
@@ -286,8 +287,8 @@ public partial class SellerAnalyticsPage : ContentPage, IQueryAttributable
             {
                 Text = $"₱{product.Revenue:N2}",
                 FontSize = 13,
-                FontAttributes = FontAttributes.Bold,
-                TextColor = Color.FromArgb("#087E8B"),
+                FontFamily = "OpenSansSemibold",
+                TextColor = Color.FromArgb("#0C2E3C"),
                 VerticalOptions = LayoutOptions.Center,
                 HorizontalTextAlignment = TextAlignment.End
             };
@@ -296,7 +297,7 @@ public partial class SellerAnalyticsPage : ContentPage, IQueryAttributable
             {
                 ColumnDefinitions =
                 {
-                    new ColumnDefinition { Width = 35 },
+                    new ColumnDefinition { Width = 26 },
                     new ColumnDefinition { Width = GridLength.Star },
                     new ColumnDefinition { Width = GridLength.Auto }
                 },
@@ -314,7 +315,7 @@ public partial class SellerAnalyticsPage : ContentPage, IQueryAttributable
                 BestSellingList.Children.Add(new BoxView
                 {
                     HeightRequest = 1,
-                    Color = Color.FromArgb("#E2EDF0")
+                    Color = Color.FromArgb("#EEF2F1")
                 });
             }
 

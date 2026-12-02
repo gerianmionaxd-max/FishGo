@@ -1,0 +1,179 @@
+# FishGo UI redesign — implementation notes
+
+This branch reworks the visual layer of the FishGo mobile app. **No API routes,
+request shapes or business rules were changed.** Everything below talks to the
+endpoints that already existed.
+
+---
+
+## 1. Why your SVG icons never appeared
+
+Two separate faults, both fixed:
+
+**a) The icons were never compiled into the app.**
+`MobileApp.csproj` declared:
+
+```xml
+<MauiImage Include="Resources\Images\*" />
+```
+
+That glob is **not recursive**, and your icons live in the sub-folder
+`Resources/Images/FishGoIcons/`. So none of them were ever turned into Android
+drawables. They were in the repository but not in the APK.
+
+**b) The files used `stroke="currentColor"`.**
+Lucide-style exports paint with `currentColor`, which is a CSS keyword. MAUI's
+SVG rasteriser cannot resolve it, so even after being included the icons would
+have compiled to fully transparent PNGs.
+
+Fixes:
+
+- `MobileApp.csproj` now includes `Resources\Images\FishGoIcons\*.svg`
+  explicitly, with `BaseSize="24,24"`.
+- `tools/generate-icons.py` regenerates the whole set with **explicit hex
+  stroke colours** and emits the tone variants the UI needs (a MAUI `Image`
+  cannot be tinted at runtime without CommunityToolkit).
+
+Regenerate at any time with:
+
+```bash
+python3 tools/generate-icons.py
+```
+
+Names follow `ic_<icon>[_<tone>].png` — e.g. `ic_home_teal.png`,
+`ic_search_muted.png`, `ic_cart_white.png`. Reference them from XAML directly,
+or through `Controls/AppIcons.Source(AppIcons.Home, AppIcons.Teal)` from C#.
+`scripts`-free and safe to re-run: it clears stale files first.
+
+**The logo had the same class of bug:** XAML asked for `fishgo-logo.webp` while
+the file is `fishgologo.webp`, and `.webp` is not a format the resizetizer
+handles reliably. It is now `fishgologo.png`, plus a transparent, wordmark-free
+`brand_mark.png` derived from it for in-app headers, and `brand_icon.png` for
+the launcher icon.
+
+---
+
+## 2. Design system
+
+`Resources/Styles/Colors.xaml` and `Resources/Styles/Styles.xaml` are rewritten
+as a small design system, so screens stop inventing their own spacing.
+
+**Palette** — warm paper canvas `#F5F7F5`, white surfaces defined by hairline
+`#E4E9E7` borders, deep-sea ink `#0B3B54` / `#0C2E3C` for structure, one teal
+accent `#0E7C86`, and a muted brass `#B07B3D` used only for money and ratings.
+
+**Type** — `Display`, `PageTitle`, `SectionTitle`, `MicroLabel` (small-caps
+eyebrow), `CardTitle`, `StatValue`, `Price`, `Description`, `Caption`,
+`BodyStrong`, `FieldLabel`.
+
+**Components** — `Card`, `CardTight`, `HeroCard` (the only shadowed surface),
+`Inset`, `IconTile`, `IconTileAccent`, `Hairline`, `PrimaryButton`,
+`AccentButton`, `GhostButton`, `QuietButton`, `SmallButton`, `IconButton`,
+`InputShell` + `InputField`/`InputEditor`/`InputPicker`.
+
+Editorial rules applied throughout: one idea per card, generous white space,
+hairlines instead of drop shadows, and numbers set large so the eye lands on
+them first. Emoji used as iconography (🐟 📦 📊 ⌂ ▤ ●) is gone — it rendered
+differently on every device and was the main reason the seller side read as
+generic.
+
+---
+
+## 3. Login: one screen, four flows
+
+The old app opened on a "Choose Role" screen that only pushed you into a second
+screen before you could type anything. That is gone, along with the separate
+buyer and seller login pages.
+
+`Pages/Auth/AuthPage.xaml` is now the app's root screen (`Route="auth"`):
+
+- Deep-sea hero with the brand mark and one line of promise.
+- A white sheet lifting over the hero holds the form.
+- Segmented `Sign in / Create account`, segmented `Buyer / Seller`.
+- Fields adapt: registration adds name, mobile and confirm-password; the seller
+  variant adds store name.
+- Client-side validation is shown **inline** in a banner instead of as popups.
+- Password reveal, busy state (`Signing in…`), and automatic sign-in right after
+  registration.
+- Errors from the API (`message` in the JSON body) surface in the same banner.
+
+Endpoints used, unchanged: `api/buyers/login`, `api/buyers/register`,
+`api/sellers/login`, `api/sellers/register`.
+
+---
+
+## 4. Buyer side — lean discovery
+
+`Pages/Buyer/` is split into three readable files instead of one 62-line file of
+dense one-liners:
+
+- `BuyerSession.cs` — session, cart and models.
+- `BuyerChrome.cs` — shared primitives (chips, pills, photo frames, tab bar).
+- `BuyerPages.cs` — Home, Cart, Orders, Saved, Profile.
+
+The home screen follows the pattern you asked for (Shopee-style discovery, kept
+calm rather than busy):
+
+- Navy header with brand mark, delivery pin, and a white search pill.
+- Horizontal category chips on the canvas edge (categories match the seller's
+  picker exactly).
+- A single-column "Today's catch" feed: large photo, category eyebrow, name,
+  price per kilo, stock pill (amber when under 5 kg), save-to-favourites heart
+  and a one-tap add button.
+- Tapping a card opens a slide-up product sheet with a 0.5 kg stepper and a live
+  total before adding to the cart.
+- Bottom tab bar with real icons and an active-tab rule.
+- Polished empty, loading and error states.
+
+Cart keeps the original checkout rules: one order per seller, delivery fee 0,
+cash on delivery only, and GCash still explains that merchant credentials are
+required before it can go live.
+
+---
+
+## 5. Seller side — refined ocean
+
+- **Dashboard** — greeting, a single navy store hero, four hairline statistic
+  cards with tinted icon tiles, and one ruled "Store management" card containing
+  the three destinations. The overview now also refreshes on `OnAppearing`, so
+  numbers are not stale after adding a product.
+- **Tab bar** — real SVG icons with a teal active rule (was `⌂ 🐟 ▤ ●`).
+- **Products** — count chip, compact "Add product" button, photo-forward rows
+  with category eyebrow, price, stock, a small Edit button and availability.
+- **Orders** — pill filters, order cards with status chips (existing status
+  colour bindings kept), total emphasis and an "Open order" action.
+- **Analytics** — revenue hero, pending/completed pills, secondary figures,
+  restyled chart rows and a quieter best-seller ranking.
+- **Profile** — identity card with avatar/initials and status pill, camera and
+  gallery actions, grouped personal/business fields, edit → save/cancel flow
+  preserved.
+- **Add/Edit product** and **order details** — headers, field labels, photo
+  placeholders and buttons brought onto the same system.
+
+---
+
+## 6. Build & verify (this sandbox has no .NET SDK)
+
+The redesign was written against MAUI idioms and verified statically:
+
+- every XAML file parses as valid XML;
+- every `{StaticResource ...}` key exists in the dictionaries;
+- every `Clicked`/`Tapped`/... handler name exists in its code-behind;
+- every `ic_*.png` reference exists in `Resources/Images/FishGoIcons`;
+- no control referenced from code-behind is missing from its XAML;
+- braces/parens balanced in every C# file.
+
+It has **not** been compiled or run. On your machine:
+
+```bash
+# API
+dotnet run --urls "http://0.0.0.0:5120"
+
+# app (from CSharp-Mobile-Development/MobileApp)
+adb reverse tcp:5120 tcp:5120
+dotnet build -t:Run -f net11.0-android
+```
+
+If the build complains, the likely candidates are API-shape drift between the
+installed MAUI version and the styles used here (`Label.TextTransform`,
+`Border.StrokeShape`, `Shadow`). Nothing structural was changed.

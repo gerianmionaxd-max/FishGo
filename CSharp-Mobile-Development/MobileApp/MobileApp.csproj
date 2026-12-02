@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
 		<TargetFrameworks>net11.0-android</TargetFrameworks>
@@ -22,7 +22,7 @@
 
 
 		<!-- Display name -->
-		<ApplicationTitle>MobileApp</ApplicationTitle>
+		<ApplicationTitle>FishGo</ApplicationTitle>
 
 		<!-- App Identifier -->
 		<ApplicationId>com.companyname.mobileapp</ApplicationId>
@@ -43,15 +43,26 @@
   </PropertyGroup>
 
 	<ItemGroup>
-		<!-- App Icon -->
-		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#512BD4" />
+		<!-- App Icon (FishGo brand mark, generated from the supplied logo) -->
+		<MauiIcon Include="Resources\AppIcon\appicon.svg"
+		          ForegroundFile="Resources\Images\brand_icon.png"
+		          Color="#0B3B54" />
 
 		<!-- Splash Screen -->
-		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#512BD4" BaseSize="128,128" />
+		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#0B3B54" BaseSize="128,128" />
 
-		<!-- Images -->
-		<MauiImage Include="Resources\Images\*" />
-		<MauiImage Update="Resources\Images\dotnet_bot.png" BaseSize="222,185" />
+		<!-- Images
+		     NOTE: the previous glob was `Resources\Images\*`, which is NOT recursive,
+		     so every icon inside Resources\Images\FishGoIcons was silently dropped and
+		     never compiled into the app. The icon folder is now included explicitly. -->
+		<MauiImage Include="Resources\Images\FishGoIcons\*.svg" BaseSize="24,24" />
+		<MauiImage Include="Resources\Images\*.png"
+		          Exclude="Resources\Images\brand_icon.png" />
+		<MauiImage Update="Resources\Images\brand_mark.png" BaseSize="160,124" />
+		<MauiImage Update="Resources\Images\fishgologo.png" BaseSize="256,256" />
+
+		<!-- Vector originals are kept as documentation only; MAUI renders the SVGs above. -->
+		<None Include="Resources\Images\*.webp" />
 		
 		<!-- Custom Fonts -->
 		<MauiFont Include="Resources\Fonts\*" />

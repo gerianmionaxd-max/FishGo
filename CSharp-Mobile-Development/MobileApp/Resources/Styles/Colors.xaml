@@ -1,52 +1,75 @@
-﻿
+
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
-    <!-- FISHGO: OCEAN MODERN COLOR PALETTE -->
+    <!-- ============================================================
+         FISHGO · EDITORIAL OCEAN
+         A restrained, print-inspired palette: warm paper canvas, deep
+         sea ink for structure, one confident teal accent, and a muted
+         brass tone used only for money and ratings.
+         ============================================================ -->
 
-    <!-- Primary Ocean Colors -->
-    <Color x:Key="Primary">#073B5C</Color>
-    <Color x:Key="PrimaryDark">#052B43</Color>
+    <!-- Core brand -->
+    <Color x:Key="Primary">#0B3B54</Color>
+    <Color x:Key="PrimaryDark">#072A3C</Color>
     <Color x:Key="PrimaryDarkText">#FFFFFF</Color>
-
-    <!-- Secondary Colors -->
-    <Color x:Key="Secondary">#087E8B</Color>
+    <Color x:Key="Secondary">#0E7C86</Color>
     <Color x:Key="SecondaryDarkText">#FFFFFF</Color>
     <Color x:Key="Tertiary">#20C5C1</Color>
 
-    <!-- Background Colors -->
-    <Color x:Key="PageBackground">#F1F7F9</Color>
+    <!-- Ink & neutrals -->
+    <Color x:Key="Ink">#0C2E3C</Color>
+    <Color x:Key="InkSoft">#4F6B75</Color>
+    <Color x:Key="InkMuted">#8DA2A8</Color>
+    <Color x:Key="Line">#E4E9E7</Color>
+    <Color x:Key="LineStrong">#CFD9D7</Color>
+
+    <!-- Surfaces -->
+    <Color x:Key="Canvas">#F5F7F5</Color>
+    <Color x:Key="Surface">#FFFFFF</Color>
+    <Color x:Key="SurfaceMuted">#EEF2F1</Color>
+    <Color x:Key="SurfaceSunken">#E7EDEB</Color>
+
+    <!-- Accents -->
+    <Color x:Key="Accent">#0E7C86</Color>
+    <Color x:Key="AccentSoft">#E2F1F1</Color>
+    <Color x:Key="Sand">#B07B3D</Color>
+    <Color x:Key="SandSoft">#F5EBDD</Color>
+
+    <!-- Legacy aliases kept so existing pages keep compiling -->
+    <Color x:Key="PageBackground">#F5F7F5</Color>
     <Color x:Key="CardBackground">#FFFFFF</Color>
-    <Color x:Key="InputBackground">#F5F9FA</Color>
-    <Color x:Key="Background">#F4FAFB</Color>
+    <Color x:Key="InputBackground">#EEF2F1</Color>
+    <Color x:Key="Background">#F5F7F5</Color>
+    <Color x:Key="HeadingText">#0C2E3C</Color>
+    <Color x:Key="BodyText">#4F6B75</Color>
+    <Color x:Key="MutedText">#8DA2A8</Color>
 
-    <!-- Text Colors -->
-    <Color x:Key="HeadingText">#073B5C</Color>
-    <Color x:Key="BodyText">#526875</Color>
-    <Color x:Key="MutedText">#91A4AE</Color>
+    <!-- Status -->
+    <Color x:Key="Success">#1F7A4D</Color>
+    <Color x:Key="SuccessSoft">#E4F2EA</Color>
+    <Color x:Key="Warning">#B4791B</Color>
+    <Color x:Key="WarningSoft">#FBF0DC</Color>
+    <Color x:Key="Danger">#C2453D</Color>
+    <Color x:Key="DangerSoft">#FBEAE8</Color>
 
-    <!-- Status Colors -->
-    <Color x:Key="Success">#219653</Color>
-    <Color x:Key="Warning">#F2A900</Color>
-    <Color x:Key="Danger">#E05252</Color>
-
-    <!-- Standard Colors -->
+    <!-- Standard -->
     <Color x:Key="White">#FFFFFF</Color>
     <Color x:Key="Black">#000000</Color>
     <Color x:Key="Magenta">#D600AA</Color>
     <Color x:Key="MidnightBlue">#190649</Color>
     <Color x:Key="OffBlack">#1F1F1F</Color>
 
-    <!-- Gray Scale -->
-    <Color x:Key="Gray100">#F5F7F8</Color>
-    <Color x:Key="Gray200">#E6ECEF</Color>
-    <Color x:Key="Gray300">#D1DDE2</Color>
-    <Color x:Key="Gray400">#AABBC3</Color>
-    <Color x:Key="Gray500">#81949E</Color>
-    <Color x:Key="Gray600">#607681</Color>
-    <Color x:Key="Gray900">#263C49</Color>
-    <Color x:Key="Gray950">#142A36</Color>
+    <!-- Gray ramp -->
+    <Color x:Key="Gray100">#F4F6F5</Color>
+    <Color x:Key="Gray200">#E4E9E7</Color>
+    <Color x:Key="Gray300">#CFD9D7</Color>
+    <Color x:Key="Gray400">#AAB9BD</Color>
+    <Color x:Key="Gray500">#8DA2A8</Color>
+    <Color x:Key="Gray600">#5F767F</Color>
+    <Color x:Key="Gray900">#223A44</Color>
+    <Color x:Key="Gray950">#0C2E3C</Color>
 
     <!-- Brushes -->
     <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource Primary}" />
@@ -54,6 +77,9 @@
     <SolidColorBrush x:Key="TertiaryBrush" Color="{StaticResource Tertiary}" />
     <SolidColorBrush x:Key="WhiteBrush" Color="{StaticResource White}" />
     <SolidColorBrush x:Key="BlackBrush" Color="{StaticResource Black}" />
+    <SolidColorBrush x:Key="LineBrush" Color="{StaticResource Line}" />
+    <SolidColorBrush x:Key="CanvasBrush" Color="{StaticResource Canvas}" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource Surface}" />
 
     <SolidColorBrush x:Key="Gray100Brush" Color="{StaticResource Gray100}" />
     <SolidColorBrush x:Key="Gray200Brush" Color="{StaticResource Gray200}" />
@@ -63,5 +89,18 @@
     <SolidColorBrush x:Key="Gray600Brush" Color="{StaticResource Gray600}" />
     <SolidColorBrush x:Key="Gray900Brush" Color="{StaticResource Gray900}" />
     <SolidColorBrush x:Key="Gray950Brush" Color="{StaticResource Gray950}" />
+
+    <!-- Deep-sea hero gradient (used by headers only, never behind body text) -->
+    <LinearGradientBrush x:Key="SeaGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#0B3B54" Offset="0.0" />
+        <GradientStop Color="#0A3348" Offset="0.55" />
+        <GradientStop Color="#0E4A5C" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <!-- Subtle paper glow used behind the auth screen -->
+    <LinearGradientBrush x:Key="PaperGradient" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#F7F9F7" Offset="0.0" />
+        <GradientStop Color="#F1F5F3" Offset="1.0" />
+    </LinearGradientBrush>
 
 </ResourceDictionary>

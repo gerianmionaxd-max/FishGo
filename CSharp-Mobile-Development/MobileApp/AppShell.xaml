@@ -1,9 +1,13 @@
+
 <Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
        xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-       xmlns:seller="clr-namespace:MobileApp.Pages.Seller"
-       xmlns:buyer="clr-namespace:MobileApp.Pages.Buyer"
+       xmlns:auth="clr-namespace:MobileApp.Pages.Auth"
        x:Class="MobileApp.AppShell"
        Shell.FlyoutBehavior="Disabled">
-    <ShellContent Title="Choose Role" Route="role-selection" ContentTemplate="{DataTemplate buyer:RoleSelectionPage}" />
-    <ShellContent Title="Seller Login" Route="seller-login" ContentTemplate="{DataTemplate seller:SellerLoginPage}" />
+
+    <!-- The app opens straight on the unified FishGo sign-in / sign-up screen.
+         The old "Choose Role" page and the two separate login pages are gone. -->
+    <ShellContent Title="FishGo"
+                  Route="auth"
+                  ContentTemplate="{DataTemplate auth:AuthPage}" />
 </Shell>

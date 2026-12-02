@@ -21,7 +21,7 @@ public sealed class SellerAvatarView : ContentView
             Text = "S",
             FontSize = 17,
             FontAttributes = FontAttributes.Bold,
-            TextColor = Color.FromArgb("#087E8B"),
+            TextColor = Color.FromArgb("#0E7C86"),
             HorizontalTextAlignment = TextAlignment.Center,
             VerticalTextAlignment = TextAlignment.Center
         };
@@ -32,7 +32,9 @@ public sealed class SellerAvatarView : ContentView
             WidthRequest = 46,
             HeightRequest = 46,
             StrokeThickness = 0,
-            BackgroundColor = Colors.White,
+            BackgroundColor = Color.FromArgb("#E2F1F1"),
+            Stroke = Color.FromArgb("#E4E9E7"),
+            StrokeThickness = 1,
             StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 23 },
             Content = new Grid
             {
