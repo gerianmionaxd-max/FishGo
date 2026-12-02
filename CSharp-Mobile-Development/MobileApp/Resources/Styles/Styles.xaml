@@ -1,0 +1,116 @@
+﻿
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Base Page Style -->
+    <Style TargetType="Page" ApplyToDerivedTypes="True">
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="BackgroundColor"
+                Value="{StaticResource Background}"/>
+    </Style>
+
+    <!-- General Label -->
+    <Style TargetType="Label">
+        <Setter Property="TextColor"
+                Value="{StaticResource BodyText}"/>
+        <Setter Property="FontFamily"
+                Value="OpenSansRegular"/>
+        <Setter Property="FontSize" Value="14"/>
+    </Style>
+
+    <!-- Main Heading -->
+    <Style TargetType="Label" x:Key="PageTitle">
+        <Setter Property="TextColor"
+                Value="{StaticResource HeadingText}"/>
+        <Setter Property="FontFamily"
+                Value="OpenSansSemibold"/>
+        <Setter Property="FontSize" Value="28"/>
+    </Style>
+
+    <!-- Section Heading -->
+    <Style TargetType="Label" x:Key="SectionTitle">
+        <Setter Property="TextColor"
+                Value="{StaticResource HeadingText}"/>
+        <Setter Property="FontFamily"
+                Value="OpenSansSemibold"/>
+        <Setter Property="FontSize" Value="18"/>
+    </Style>
+
+    <!-- Description -->
+    <Style TargetType="Label" x:Key="Description">
+        <Setter Property="TextColor"
+                Value="{StaticResource MutedText}"/>
+        <Setter Property="FontSize" Value="13"/>
+    </Style>
+
+    <!-- Primary Button -->
+    <Style TargetType="Button" x:Key="PrimaryButton">
+        <Setter Property="BackgroundColor"
+                Value="{StaticResource Primary}"/>
+        <Setter Property="TextColor" Value="White"/>
+        <Setter Property="FontFamily"
+                Value="OpenSansSemibold"/>
+        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="Padding" Value="16,14"/>
+        <Setter Property="HeightRequest" Value="54"/>
+        <Setter Property="BorderWidth" Value="0"/>
+    </Style>
+
+    <!-- Secondary Button -->
+    <Style TargetType="Button" x:Key="SecondaryButton">
+        <Setter Property="BackgroundColor"
+                Value="{StaticResource CardBackground}"/>
+        <Setter Property="TextColor"
+                Value="{StaticResource Primary}"/>
+        <Setter Property="FontFamily"
+                Value="OpenSansSemibold"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="Padding" Value="16,12"/>
+        <Setter Property="HeightRequest" Value="50"/>
+        <Setter Property="BorderWidth" Value="1"/>
+        <Setter Property="BorderColor"
+                Value="{StaticResource Primary}"/>
+    </Style>
+
+    <!-- Input Fields -->
+    <Style TargetType="Entry" x:Key="InputField">
+        <Setter Property="BackgroundColor"
+                Value="{StaticResource CardBackground}"/>
+        <Setter Property="TextColor"
+                Value="{StaticResource BodyText}"/>
+        <Setter Property="PlaceholderColor"
+                Value="{StaticResource MutedText}"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="HeightRequest" Value="52"/>
+    </Style>
+
+    <!-- Card -->
+    <Style TargetType="Border" x:Key="Card">
+        <Setter Property="BackgroundColor"
+                Value="{StaticResource CardBackground}"/>
+        <Setter Property="Stroke"
+                Value="{StaticResource Gray200}"/>
+        <Setter Property="StrokeThickness" Value="1"/>
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="18"/>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Padding" Value="16"/>
+    </Style>
+
+
+    <!-- Compatibility styles for MainPage -->
+    <Style TargetType="Label"
+           x:Key="Headline"
+           BasedOn="{StaticResource PageTitle}" />
+
+    <Style TargetType="Label"
+           x:Key="SubHeadline"
+           BasedOn="{StaticResource Description}" />
+
+
+</ResourceDictionary>

@@ -1,0 +1,438 @@
+
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="MobileApp.Pages.Seller.SellerOrderDetailsPage"
+    Title="Order Details"
+    BackgroundColor="{StaticResource PageBackground}"
+    Shell.NavBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- HEADER -->
+        <Grid Grid.Row="0"
+              Padding="20,18"
+              BackgroundColor="{StaticResource Primary}"
+              ColumnDefinitions="Auto,*">
+
+            <Button Text="‹"
+                    FontSize="30"
+                    TextColor="White"
+                    BackgroundColor="Transparent"
+                    WidthRequest="45"
+                    HeightRequest="45"
+                    Clicked="OnBackClicked" />
+
+            <VerticalStackLayout Grid.Column="1"
+                                 Spacing="3"
+                                 VerticalOptions="Center">
+                <Label Text="SELLER CENTER"
+                       FontSize="11"
+                       FontAttributes="Bold"
+                       TextColor="#A9DCE2"
+                       CharacterSpacing="2" />
+
+                <Label Text="Order Details"
+                       FontSize="23"
+                       FontAttributes="Bold"
+                       TextColor="White" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="18" Spacing="16">
+
+                <ActivityIndicator
+                    x:Name="LoadingIndicator"
+                    IsRunning="False"
+                    IsVisible="False"
+                    Color="{StaticResource Secondary}" />
+
+                <!-- ORDER INFORMATION -->
+                <Border BackgroundColor="{StaticResource CardBackground}"
+                        Stroke="#E2EBEF"
+                        StrokeThickness="1"
+                        Padding="18"
+                        StrokeShape="RoundRectangle 16">
+
+                    <VerticalStackLayout Spacing="12">
+
+                        <Label Text="ORDER INFORMATION"
+                               FontSize="11"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource Secondary}"
+                               CharacterSpacing="1.5" />
+
+                        <Label x:Name="OrderNumberLabel"
+                               Text="Order #--------"
+                               FontSize="21"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource HeadingText}" />
+
+                        <Label x:Name="OrderDateLabel"
+                               Text="Order date"
+                               FontSize="12"
+                               TextColor="{StaticResource MutedText}" />
+
+                        <BoxView HeightRequest="1"
+                                 Color="#E8EFF2" />
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="Order Status"
+                                   FontSize="13"
+                                   TextColor="{StaticResource BodyText}" />
+
+                            <Border x:Name="StatusBorder"
+                                    Grid.Column="1"
+                                    BackgroundColor="#FFF3D6"
+                                    Padding="12,6"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 12">
+
+                                <Label x:Name="StatusLabel"
+                                       Text="Pending"
+                                       FontSize="12"
+                                       FontAttributes="Bold"
+                                       TextColor="#A66A00" />
+                            </Border>
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- ORDER ACTIONS -->
+                <Border x:Name="OrderActionsCard"
+                        IsVisible="False"
+                        BackgroundColor="{StaticResource CardBackground}"
+                        Stroke="#E2EBEF"
+                        StrokeThickness="1"
+                        Padding="18"
+                        StrokeShape="RoundRectangle 16">
+
+                    <VerticalStackLayout Spacing="12">
+
+                        <Label Text="ORDER MANAGEMENT"
+                               FontSize="11"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource Secondary}"
+                               CharacterSpacing="1.5" />
+
+                        <Label x:Name="OrderActionDescription"
+                               FontSize="13"
+                               TextColor="{StaticResource BodyText}" />
+
+                        <!-- CONFIRMED: START PREPARING -->
+                        <Button x:Name="StartPreparingButton"
+                                Text="Start Preparing"
+                                BackgroundColor="{StaticResource Primary}"
+                                TextColor="White"
+                                CornerRadius="10"
+                                HeightRequest="48"
+                                FontAttributes="Bold"
+                                IsVisible="False"
+                                Clicked="OnStartPreparingClicked" />
+
+                        <!-- PREPARING: COMPLETION PROOF -->
+                        <VerticalStackLayout x:Name="CompletionUploadLayout"
+                                              Spacing="12"
+                                              IsVisible="False">
+
+                            <Label Text="Completion Message"
+                                   FontSize="13"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource HeadingText}" />
+
+                            <Editor x:Name="SellerMessageEditor"
+                                    Placeholder="Write a message for the buyer..."
+                                    BackgroundColor="{StaticResource InputBackground}"
+                                    TextColor="{StaticResource HeadingText}"
+                                    PlaceholderColor="{StaticResource MutedText}"
+                                    AutoSize="TextChanges"
+                                    HeightRequest="100" />
+
+                            <Label Text="Completion Photo"
+                                   FontSize="13"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource HeadingText}" />
+
+                            <Grid ColumnDefinitions="*,*"
+                                  ColumnSpacing="10">
+
+                                <Button Text="Take Photo"
+                                        BackgroundColor="{StaticResource Primary}"
+                                        TextColor="White"
+                                        CornerRadius="10"
+                                        HeightRequest="45"
+                                        Clicked="OnTakePhotoClicked" />
+
+                                <Button Grid.Column="1"
+                                        Text="Choose Photo"
+                                        BackgroundColor="{StaticResource Secondary}"
+                                        TextColor="White"
+                                        CornerRadius="10"
+                                        HeightRequest="45"
+                                        Clicked="OnChoosePhotoClicked" />
+                            </Grid>
+
+                            <Label x:Name="SelectedPhotoLabel"
+                                   Text="No photo selected"
+                                   FontSize="12"
+                                   TextColor="{StaticResource MutedText}" />
+
+                            <Image x:Name="SelectedPhotoPreview"
+                                   HeightRequest="200"
+                                   Aspect="AspectFill"
+                                   IsVisible="False" />
+
+                            <Button x:Name="SubmitCompletionProofButton"
+                                    Text="Submit Proof - Mark Ready for Delivery"
+                                    BackgroundColor="{StaticResource Secondary}"
+                                    TextColor="White"
+                                    CornerRadius="10"
+                                    HeightRequest="52"
+                                    FontAttributes="Bold"
+                                    Clicked="OnSubmitCompletionProofClicked" />
+
+                        </VerticalStackLayout>
+
+                        <!-- READY FOR DELIVERY: COMPLETE -->
+                        <Button x:Name="CompleteOrderButton"
+                                Text="Mark as Completed"
+                                BackgroundColor="#238443"
+                                TextColor="White"
+                                CornerRadius="10"
+                                HeightRequest="48"
+                                FontAttributes="Bold"
+                                IsVisible="False"
+                                Clicked="OnCompleteOrderClicked" />
+
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- DELIVERY INFORMATION -->
+                <Border BackgroundColor="{StaticResource CardBackground}"
+                        Stroke="#E2EBEF"
+                        StrokeThickness="1"
+                        Padding="18"
+                        StrokeShape="RoundRectangle 16">
+
+                    <VerticalStackLayout Spacing="12">
+
+                        <Label Text="DELIVERY INFORMATION"
+                               FontSize="11"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource Secondary}"
+                               CharacterSpacing="1.5" />
+
+                        <Label Text="Delivery Address"
+                               FontSize="12"
+                               TextColor="{StaticResource MutedText}" />
+
+                        <Label x:Name="DeliveryAddressLabel"
+                               Text="Not available"
+                               FontSize="14"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource HeadingText}" />
+
+                        <Label Text="Barangay"
+                               FontSize="12"
+                               TextColor="{StaticResource MutedText}" />
+
+                        <Label x:Name="BarangayLabel"
+                               Text="Not specified"
+                               FontSize="14"
+                               TextColor="{StaticResource HeadingText}" />
+
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- PAYMENT INFORMATION -->
+                <Border BackgroundColor="{StaticResource CardBackground}"
+                        Stroke="#E2EBEF"
+                        StrokeThickness="1"
+                        Padding="18"
+                        StrokeShape="RoundRectangle 16">
+
+                    <VerticalStackLayout Spacing="10">
+
+                        <Label Text="PAYMENT INFORMATION"
+                               FontSize="11"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource Secondary}"
+                               CharacterSpacing="1.5" />
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="Payment Method"
+                                   FontSize="13"
+                                   TextColor="{StaticResource BodyText}" />
+
+                            <Label x:Name="PaymentMethodLabel"
+                                   Grid.Column="1"
+                                   Text="Not specified"
+                                   FontSize="13"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource HeadingText}" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="Payment Status"
+                                   FontSize="13"
+                                   TextColor="{StaticResource BodyText}" />
+
+                            <Label x:Name="PaymentStatusLabel"
+                                   Grid.Column="1"
+                                   Text="Pending"
+                                   FontSize="13"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource HeadingText}" />
+                        </Grid>
+
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- ORDERED PRODUCTS -->
+                <Border BackgroundColor="{StaticResource CardBackground}"
+                        Stroke="#E2EBEF"
+                        StrokeThickness="1"
+                        Padding="18"
+                        StrokeShape="RoundRectangle 16">
+
+                    <VerticalStackLayout Spacing="12">
+
+                        <Label Text="ORDERED SEAFOOD"
+                               FontSize="11"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource Secondary}"
+                               CharacterSpacing="1.5" />
+
+                        <CollectionView
+                            x:Name="OrderItemsCollectionView"
+                            SelectionMode="None">
+
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnDefinitions="*,Auto"
+                                          Padding="0,9">
+
+                                        <VerticalStackLayout Spacing="4">
+                                            <Label Text="{Binding ProductName}"
+                                                   FontSize="14"
+                                                   FontAttributes="Bold"
+                                                   TextColor="{StaticResource HeadingText}" />
+
+                                            <Label Text="{Binding QuantityText}"
+                                                   FontSize="12"
+                                                   TextColor="{StaticResource BodyText}" />
+
+                                            <Label Text="{Binding PriceText}"
+                                                   FontSize="11"
+                                                   TextColor="{StaticResource MutedText}" />
+                                        </VerticalStackLayout>
+
+                                        <Label Grid.Column="1"
+                                               Text="{Binding SubtotalText}"
+                                               FontSize="14"
+                                               FontAttributes="Bold"
+                                               TextColor="{StaticResource Secondary}"
+                                               VerticalOptions="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- TOTAL -->
+                <Border BackgroundColor="{StaticResource Primary}"
+                        Padding="18"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 16">
+
+                    <VerticalStackLayout Spacing="12">
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="Subtotal"
+                                   TextColor="#D5E8EE"
+                                   FontSize="13" />
+
+                            <Label x:Name="SubtotalLabel"
+                                   Grid.Column="1"
+                                   Text="₱0.00"
+                                   TextColor="White"
+                                   FontSize="13" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="Delivery Fee"
+                                   TextColor="#D5E8EE"
+                                   FontSize="13" />
+
+                            <Label x:Name="DeliveryFeeLabel"
+                                   Grid.Column="1"
+                                   Text="₱0.00"
+                                   TextColor="White"
+                                   FontSize="13" />
+                        </Grid>
+
+                        <BoxView HeightRequest="1"
+                                 Color="#52758B" />
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="TOTAL AMOUNT"
+                                   TextColor="White"
+                                   FontSize="13"
+                                   FontAttributes="Bold" />
+
+                            <Label x:Name="TotalAmountLabel"
+                                   Grid.Column="1"
+                                   Text="₱0.00"
+                                   TextColor="#20C5C1"
+                                   FontSize="21"
+                                   FontAttributes="Bold" />
+                        </Grid>
+
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- SUBMITTED COMPLETION PROOF -->
+                <Border x:Name="CompletionProofCard"
+                        IsVisible="False"
+                        BackgroundColor="{StaticResource CardBackground}"
+                        Stroke="#E2EBEF"
+                        StrokeThickness="1"
+                        Padding="18"
+                        StrokeShape="RoundRectangle 16">
+
+                    <VerticalStackLayout Spacing="10">
+
+                        <Label Text="SELLER COMPLETION PROOF"
+                               FontSize="11"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource Secondary}" />
+
+                        <Label x:Name="SellerMessageLabel"
+                               Text=""
+                               FontSize="13"
+                               TextColor="{StaticResource BodyText}" />
+
+                        <Image x:Name="CompletionImage"
+                               HeightRequest="220"
+                               Aspect="AspectFill" />
+
+                        <Label x:Name="ProofDateLabel"
+                               FontSize="11"
+                               TextColor="{StaticResource MutedText}" />
+
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label Text="Order information is retrieved from the FishGo server."
+                       FontSize="11"
+                       TextColor="{StaticResource MutedText}"
+                       HorizontalTextAlignment="Center" />
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+    </Grid>
+</ContentPage>

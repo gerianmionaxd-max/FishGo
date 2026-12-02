@@ -1,0 +1,11 @@
+@MobileApp.API_HostAddress = http://localhost:5120
+
+GET {{MobileApp.API_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{MobileApp.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

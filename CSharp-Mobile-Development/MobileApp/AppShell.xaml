@@ -1,0 +1,9 @@
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:seller="clr-namespace:MobileApp.Pages.Seller"
+       xmlns:buyer="clr-namespace:MobileApp.Pages.Buyer"
+       x:Class="MobileApp.AppShell"
+       Shell.FlyoutBehavior="Disabled">
+    <ShellContent Title="Choose Role" Route="role-selection" ContentTemplate="{DataTemplate buyer:RoleSelectionPage}" />
+    <ShellContent Title="Seller Login" Route="seller-login" ContentTemplate="{DataTemplate seller:SellerLoginPage}" />
+</Shell>

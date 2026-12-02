@@ -1,0 +1,331 @@
+
+using System.Globalization;
+using System.IO;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+
+namespace MobileApp.Pages.Seller;
+
+public partial class AddProductPage : ContentPage, IQueryAttributable
+{
+    private static readonly HttpClient httpClient = new()
+    {
+        BaseAddress = new Uri("http://127.0.0.1:5120/"),
+        Timeout = TimeSpan.FromSeconds(30)
+    };
+
+    private string SellerId = string.Empty;
+
+    private byte[]? selectedImageBytes;
+    private string? selectedImageFileName;
+
+    private readonly string[] categories =
+    {
+        "Fish",
+        "Shrimp & Prawns",
+        "Crabs & Lobsters",
+        "Squid & Octopus",
+        "Shellfish",
+        "Processed Seafood",
+        "Other"
+    };
+
+    public AddProductPage()
+    {
+        InitializeComponent();
+        CategoryPicker.ItemsSource = categories;
+    }
+
+    public void ApplyQueryAttributes(
+        IDictionary<string, object> query)
+    {
+        if (query.TryGetValue("SellerId", out var sellerId))
+        {
+            SellerId = sellerId?.ToString() ?? string.Empty;
+        }
+    }
+
+    // ==========================================
+    // SELECT PRODUCT IMAGE
+    // ==========================================
+
+    private async void OnProductImageTapped(
+        object? sender, TappedEventArgs e)
+    {
+        try
+        {
+            string action = await DisplayActionSheet(
+                "Product Image",
+                "Cancel",
+                null,
+                "Take Photo",
+                "Choose from Gallery");
+
+            FileResult? photo = null;
+
+            if (action == "Take Photo")
+            {
+                if (!MediaPicker.Default.IsCaptureSupported)
+                {
+                    await DisplayAlertAsync(
+                        "Unavailable",
+                        "Camera capture is not supported on this device.",
+                        "OK");
+                    return;
+                }
+
+                photo = await MediaPicker.Default.CapturePhotoAsync();
+            }
+            else if (action == "Choose from Gallery")
+            {
+                photo = await MediaPicker.Default.PickPhotoAsync();
+            }
+
+            if (photo == null)
+                return;
+
+            using Stream stream = await photo.OpenReadAsync();
+            using MemoryStream memory = new();
+
+            await stream.CopyToAsync(memory);
+
+            selectedImageBytes = memory.ToArray();
+            selectedImageFileName = photo.FileName;
+
+            ProductImagePreview.Source =
+                ImageSource.FromStream(
+                    () => new MemoryStream(selectedImageBytes));
+
+            await DisplayAlertAsync(
+                "Image Selected",
+                "Your product photo is ready for upload.",
+                "OK");
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync(
+                "Image Error",
+                ex.Message,
+                "OK");
+        }
+    }
+
+    // ==========================================
+    // UPLOAD PRODUCT IMAGE
+    // ==========================================
+
+    private async Task<string?> UploadProductImageAsync()
+    {
+        if (selectedImageBytes == null ||
+            selectedImageBytes.Length == 0)
+        {
+            return null;
+        }
+
+        using var form = new MultipartFormDataContent();
+
+        using var imageContent =
+            new ByteArrayContent(selectedImageBytes);
+
+        string extension = Path.GetExtension(
+            selectedImageFileName ?? "").ToLowerInvariant();
+
+        string contentType = extension switch
+        {
+            ".png" => "image/png",
+            ".webp" => "image/webp",
+            ".jpg" or ".jpeg" => "image/jpeg",
+            _ => "application/octet-stream"
+        };
+
+        imageContent.Headers.ContentType =
+            new MediaTypeHeaderValue(contentType);
+
+        string fileName = Path.GetFileName(
+            selectedImageFileName ?? "product.jpg");
+
+        form.Add(imageContent, "file", fileName);
+
+        var response = await httpClient.PostAsync(
+            "api/products/upload-image",
+            form);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            string error =
+                await response.Content.ReadAsStringAsync();
+
+            throw new Exception($"Image upload failed: {error}");
+        }
+
+        var result =
+            await response.Content.ReadFromJsonAsync<UploadImageResponse>();
+
+        if (string.IsNullOrWhiteSpace(result?.ImageUrl))
+        {
+            throw new Exception(
+                "The server did not return an image URL.");
+        }
+
+        return result.ImageUrl;
+    }
+
+    private class UploadImageResponse
+    {
+        public string? ImageUrl { get; set; }
+    }
+
+    // ==========================================
+    // CANCEL
+    // ==========================================
+
+    private async void OnCancelClicked(
+        object? sender, EventArgs e)
+    {
+        await Shell.Current.GoToAsync("..");
+    }
+
+    // ==========================================
+    // SAVE PRODUCT
+    // ==========================================
+
+    private async void OnSaveProductClicked(
+        object? sender, EventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(SellerId))
+        {
+            await DisplayAlertAsync(
+                "Error",
+                "Seller information is missing. Please log in again.",
+                "OK");
+            return;
+        }
+
+        string productName =
+            ProductNameEntry.Text?.Trim() ?? "";
+
+        string description =
+            DescriptionEditor.Text?.Trim() ?? "";
+
+        if (string.IsNullOrWhiteSpace(productName) ||
+            CategoryPicker.SelectedIndex == -1 ||
+            string.IsNullOrWhiteSpace(PriceEntry.Text) ||
+            string.IsNullOrWhiteSpace(StockEntry.Text))
+        {
+            await DisplayAlertAsync(
+                "Missing Information",
+                "Please complete all required product fields.",
+                "OK");
+            return;
+        }
+
+        if (!decimal.TryParse(
+            PriceEntry.Text,
+            NumberStyles.Number,
+            CultureInfo.InvariantCulture,
+            out decimal pricePerKg) ||
+            pricePerKg <= 0)
+        {
+            await DisplayAlertAsync(
+                "Invalid Price",
+                "Enter a valid price greater than zero.",
+                "OK");
+            return;
+        }
+
+        if (!decimal.TryParse(
+            StockEntry.Text,
+            NumberStyles.Number,
+            CultureInfo.InvariantCulture,
+            out decimal stockKg) ||
+            stockKg < 0)
+        {
+            await DisplayAlertAsync(
+                "Invalid Stock",
+                "Enter a valid stock quantity. It cannot be negative.",
+                "OK");
+            return;
+        }
+
+        Button? saveButton = sender as Button;
+
+        try
+        {
+            if (saveButton != null)
+            {
+                saveButton.IsEnabled = false;
+                saveButton.Text = "Uploading...";
+            }
+
+            // Upload selected image first.
+            string? imageUrl = await UploadProductImageAsync();
+
+            if (saveButton != null)
+                saveButton.Text = "Saving Product...";
+
+            var productData = new
+            {
+                SellerId = SellerId,
+                ProductName = productName,
+                Category = CategoryPicker.SelectedItem?.ToString() ?? "",
+                Description = description,
+                PricePerKg = pricePerKg,
+                StockKg = stockKg,
+                ImageUrl = imageUrl
+            };
+
+            var response = await httpClient.PostAsJsonAsync(
+                "api/products",
+                productData);
+
+            if (response.IsSuccessStatusCode)
+            {
+                await DisplayAlertAsync(
+                    "Success",
+                    "Your seafood product and image have been saved successfully!",
+                    "OK");
+
+                await Shell.Current.GoToAsync("..");
+            }
+            else
+            {
+                string error =
+                    await response.Content.ReadAsStringAsync();
+
+                await DisplayAlertAsync(
+                    "Save Failed",
+                    $"The product could not be saved.\n{error}",
+                    "OK");
+            }
+        }
+        catch (TaskCanceledException)
+        {
+            await DisplayAlertAsync(
+                "Request Timeout",
+                "The FishGo server took too long to respond.",
+                "OK");
+        }
+        catch (HttpRequestException)
+        {
+            await DisplayAlertAsync(
+                "Connection Error",
+                "Cannot connect to the FishGo API. Check that the server is running.",
+                "OK");
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync(
+                "Error",
+                ex.Message,
+                "OK");
+        }
+        finally
+        {
+            if (saveButton != null)
+            {
+                saveButton.IsEnabled = true;
+                saveButton.Text = "Save Product";
+            }
+        }
+    }
+}

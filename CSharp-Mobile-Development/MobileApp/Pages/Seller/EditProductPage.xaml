@@ -1,0 +1,111 @@
+    <ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="MobileApp.Pages.Seller.EditProductPage"
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="{StaticResource Background}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="22,30,22,30" Spacing="16">
+
+            <Label Text="MY INVENTORY"
+                   FontSize="12"
+                   CharacterSpacing="1.5"
+                   TextColor="{StaticResource Secondary}"
+                   FontAttributes="Bold" />
+
+            <Label Text="Edit Product"
+                   Style="{StaticResource PageTitle}" />
+
+            <Label Text="Update your seafood product information."
+                   Style="{StaticResource Description}" />
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Product Name" />
+                <Entry x:Name="ProductNameEntry"
+                       Placeholder="Enter product name"
+                       Style="{StaticResource InputField}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Category" />
+                <Picker x:Name="CategoryPicker"
+                        Title="Select category"
+                        BackgroundColor="{StaticResource InputBackground}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Description" />
+                <Editor x:Name="DescriptionEditor"
+                        Placeholder="Describe your seafood product"
+                        HeightRequest="100"
+                        BackgroundColor="{StaticResource InputBackground}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Price per kilogram (₱)" />
+                <Entry x:Name="PriceEntry"
+                       Placeholder="Enter price"
+                       Keyboard="Numeric"
+                       Style="{StaticResource InputField}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Stock (kg)" />
+                <Entry x:Name="StockEntry"
+                       Placeholder="Enter available stock"
+                       Keyboard="Numeric"
+                       Style="{StaticResource InputField}" />
+            </VerticalStackLayout>
+
+            
+<VerticalStackLayout Spacing="8">
+    <Label Text="Product Image"
+           FontAttributes="Bold"
+           TextColor="{StaticResource HeadingText}" />
+
+    <Border BackgroundColor="{StaticResource InputBackground}"
+            Stroke="{StaticResource Secondary}"
+            StrokeThickness="1"
+            StrokeShape="RoundRectangle 14"
+            Padding="12">
+
+        <Border.GestureRecognizers>
+            <TapGestureRecognizer Tapped="OnProductImageTapped" />
+        </Border.GestureRecognizers>
+
+        <VerticalStackLayout Spacing="10"
+                             HorizontalOptions="Center">
+
+            <Image x:Name="ProductImagePreview"
+                   Source="dotnet_bot.png"
+                   HeightRequest="150"
+                   WidthRequest="180"
+                   Aspect="AspectFit" />
+
+            <Label Text="Tap to add or change product photo"
+                   FontSize="13"
+                   TextColor="{StaticResource Secondary}"
+                   HorizontalTextAlignment="Center" />
+
+            <Label Text="Take a photo or choose from gallery"
+                   FontSize="11"
+                   TextColor="{StaticResource MutedText}"
+                   HorizontalTextAlignment="Center" />
+
+        </VerticalStackLayout>
+    </Border>
+</VerticalStackLayout>
+
+
+            <Button Text="Save Changes"
+                    Style="{StaticResource PrimaryButton}"
+                    Clicked="OnSaveChangesClicked" />
+
+            <Button Text="Cancel"
+                    Style="{StaticResource SecondaryButton}"
+                    Clicked="OnCancelClicked" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

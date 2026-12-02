@@ -1,0 +1,67 @@
+﻿
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- FISHGO: OCEAN MODERN COLOR PALETTE -->
+
+    <!-- Primary Ocean Colors -->
+    <Color x:Key="Primary">#073B5C</Color>
+    <Color x:Key="PrimaryDark">#052B43</Color>
+    <Color x:Key="PrimaryDarkText">#FFFFFF</Color>
+
+    <!-- Secondary Colors -->
+    <Color x:Key="Secondary">#087E8B</Color>
+    <Color x:Key="SecondaryDarkText">#FFFFFF</Color>
+    <Color x:Key="Tertiary">#20C5C1</Color>
+
+    <!-- Background Colors -->
+    <Color x:Key="PageBackground">#F1F7F9</Color>
+    <Color x:Key="CardBackground">#FFFFFF</Color>
+    <Color x:Key="InputBackground">#F5F9FA</Color>
+    <Color x:Key="Background">#F4FAFB</Color>
+
+    <!-- Text Colors -->
+    <Color x:Key="HeadingText">#073B5C</Color>
+    <Color x:Key="BodyText">#526875</Color>
+    <Color x:Key="MutedText">#91A4AE</Color>
+
+    <!-- Status Colors -->
+    <Color x:Key="Success">#219653</Color>
+    <Color x:Key="Warning">#F2A900</Color>
+    <Color x:Key="Danger">#E05252</Color>
+
+    <!-- Standard Colors -->
+    <Color x:Key="White">#FFFFFF</Color>
+    <Color x:Key="Black">#000000</Color>
+    <Color x:Key="Magenta">#D600AA</Color>
+    <Color x:Key="MidnightBlue">#190649</Color>
+    <Color x:Key="OffBlack">#1F1F1F</Color>
+
+    <!-- Gray Scale -->
+    <Color x:Key="Gray100">#F5F7F8</Color>
+    <Color x:Key="Gray200">#E6ECEF</Color>
+    <Color x:Key="Gray300">#D1DDE2</Color>
+    <Color x:Key="Gray400">#AABBC3</Color>
+    <Color x:Key="Gray500">#81949E</Color>
+    <Color x:Key="Gray600">#607681</Color>
+    <Color x:Key="Gray900">#263C49</Color>
+    <Color x:Key="Gray950">#142A36</Color>
+
+    <!-- Brushes -->
+    <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource Primary}" />
+    <SolidColorBrush x:Key="SecondaryBrush" Color="{StaticResource Secondary}" />
+    <SolidColorBrush x:Key="TertiaryBrush" Color="{StaticResource Tertiary}" />
+    <SolidColorBrush x:Key="WhiteBrush" Color="{StaticResource White}" />
+    <SolidColorBrush x:Key="BlackBrush" Color="{StaticResource Black}" />
+
+    <SolidColorBrush x:Key="Gray100Brush" Color="{StaticResource Gray100}" />
+    <SolidColorBrush x:Key="Gray200Brush" Color="{StaticResource Gray200}" />
+    <SolidColorBrush x:Key="Gray300Brush" Color="{StaticResource Gray300}" />
+    <SolidColorBrush x:Key="Gray400Brush" Color="{StaticResource Gray400}" />
+    <SolidColorBrush x:Key="Gray500Brush" Color="{StaticResource Gray500}" />
+    <SolidColorBrush x:Key="Gray600Brush" Color="{StaticResource Gray600}" />
+    <SolidColorBrush x:Key="Gray900Brush" Color="{StaticResource Gray900}" />
+    <SolidColorBrush x:Key="Gray950Brush" Color="{StaticResource Gray950}" />
+
+</ResourceDictionary>

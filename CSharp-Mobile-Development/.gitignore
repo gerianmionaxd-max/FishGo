@@ -1,0 +1,29 @@
+
+# Visual Studio / VS Code
+.vs/
+.vscode/
+*.user
+*.suo
+
+# .NET build files
+**/bin/
+**/obj/
+
+# MAUI generated files
+**/artifacts/
+**/.DS_Store
+
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+appsettings.Development.json
+
+# Local databases and logs
+*.db
+*.sqlite
+*.log
+
+# OS files
+Thumbs.db
+Desktop.ini

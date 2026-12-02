@@ -1,0 +1,274 @@
+
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="MobileApp.Pages.Seller.SellerOrderPage"
+    Title="Orders"
+    BackgroundColor="{StaticResource PageBackground}"
+    Shell.NavBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+
+        <!-- HEADER -->
+        <Grid Grid.Row="0"
+              Padding="20,18"
+              BackgroundColor="{StaticResource Primary}"
+              ColumnDefinitions="*,Auto,Auto">
+
+            <VerticalStackLayout Spacing="4">
+                <Label Text="SELLER CENTER"
+                       FontSize="11"
+                       FontAttributes="Bold"
+                       TextColor="#A9DCE2"
+                       CharacterSpacing="2" />
+
+                <Label Text="My Orders"
+                       FontSize="25"
+                       FontAttributes="Bold"
+                       TextColor="White" />
+
+                <Label Text="Manage your customer orders"
+                       FontSize="13"
+                       TextColor="#D5E8EE" />
+            </VerticalStackLayout>
+
+            <ContentView x:Name="SellerAvatarHost" Grid.Column="1" VerticalOptions="Center" Margin="0,0,10,0" />
+
+            <Button Grid.Column="2"
+                    Text="↻"
+                    FontSize="24"
+                    TextColor="White"
+                    BackgroundColor="#087E8B"
+                    CornerRadius="12"
+                    WidthRequest="48"
+                    HeightRequest="48"
+                    VerticalOptions="Center"
+                    Clicked="OnRefreshClicked" />
+
+        </Grid>
+
+        <!-- ORDER STATUS FILTERS -->
+        <ScrollView Grid.Row="1"
+                    Orientation="Horizontal"
+                    HorizontalScrollBarVisibility="Never"
+                    Padding="15,15"
+                    InputTransparent="False">
+
+            <HorizontalStackLayout Spacing="8"
+                                   InputTransparent="False">
+
+                <Button x:Name="AllFilterButton"
+                        Text="All"
+                        BackgroundColor="{StaticResource Primary}"
+                        TextColor="White"
+                        CornerRadius="18"
+                        Padding="18,8"
+                        InputTransparent="False"
+                        Clicked="OnFilterClicked"
+                        CommandParameter="All" />
+
+                <Button x:Name="PendingFilterButton"
+                        Text="Pending"
+                        BackgroundColor="{StaticResource CardBackground}"
+                        TextColor="{StaticResource BodyText}"
+                        CornerRadius="18"
+                        Padding="18,8"
+                        InputTransparent="False"
+                        Clicked="OnFilterClicked"
+                        CommandParameter="Pending" />
+
+                <Button x:Name="ConfirmedFilterButton"
+                        Text="Confirmed"
+                        BackgroundColor="{StaticResource CardBackground}"
+                        TextColor="{StaticResource BodyText}"
+                        CornerRadius="18"
+                        Padding="18,8"
+                        InputTransparent="False"
+                        Clicked="OnFilterClicked"
+                        CommandParameter="Confirmed" />
+
+                <Button x:Name="PreparingFilterButton"
+                        Text="Preparing"
+                        BackgroundColor="{StaticResource CardBackground}"
+                        TextColor="{StaticResource BodyText}"
+                        CornerRadius="18"
+                        Padding="18,8"
+                        InputTransparent="False"
+                        Clicked="OnFilterClicked"
+                        CommandParameter="Preparing" />
+
+                <Button x:Name="ReadyFilterButton"
+                        Text="Ready"
+                        BackgroundColor="{StaticResource CardBackground}"
+                        TextColor="{StaticResource BodyText}"
+                        CornerRadius="18"
+                        Padding="18,8"
+                        InputTransparent="False"
+                        Clicked="OnFilterClicked"
+                        CommandParameter="ReadyForDelivery" />
+
+                <Button x:Name="CompletedFilterButton"
+                        Text="Completed"
+                        BackgroundColor="{StaticResource CardBackground}"
+                        TextColor="{StaticResource BodyText}"
+                        CornerRadius="18"
+                        Padding="18,8"
+                        InputTransparent="False"
+                        Clicked="OnFilterClicked"
+                        CommandParameter="Completed" />
+
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <!-- ORDER LIST -->
+        <Grid Grid.Row="2"
+              Padding="16,0,16,16">
+
+            <CollectionView
+                x:Name="OrdersCollectionView"
+                SelectionMode="None"
+                ItemsSource="{Binding Orders}">
+
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center"
+                        Spacing="12"
+                        Padding="25">
+
+                        <Label Text="📦"
+                               FontSize="55"
+                               HorizontalTextAlignment="Center" />
+
+                        <Label Text="No Orders Yet"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource HeadingText}"
+                               HorizontalTextAlignment="Center" />
+
+                        <Label Text="New customer orders will appear here."
+                               FontSize="13"
+                               TextColor="{StaticResource MutedText}"
+                               HorizontalTextAlignment="Center" />
+
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+
+                        <Border
+                            BackgroundColor="{StaticResource CardBackground}"
+                            Stroke="#E2EBEF"
+                            StrokeThickness="1"
+                            Padding="15"
+                            Margin="0,0,0,12"
+                            StrokeShape="RoundRectangle 16">
+
+                            <VerticalStackLayout Spacing="12">
+
+                                <!-- ORDER HEADER -->
+                                <Grid ColumnDefinitions="*,Auto">
+
+                                    <VerticalStackLayout Spacing="3">
+                                        <Label Text="{Binding OrderNumber}"
+                                               FontSize="15"
+                                               FontAttributes="Bold"
+                                               TextColor="{StaticResource HeadingText}" />
+
+                                        <Label Text="{Binding OrderDate}"
+                                               FontSize="11"
+                                               TextColor="{StaticResource MutedText}" />
+                                    </VerticalStackLayout>
+
+                                    <Border Grid.Column="1"
+                                            BackgroundColor="{Binding StatusBackground}"
+                                            Padding="10,5"
+                                            StrokeThickness="0"
+                                            StrokeShape="RoundRectangle 12"
+                                            VerticalOptions="Start">
+
+                                        <Label Text="{Binding Status}"
+                                               FontSize="10"
+                                               FontAttributes="Bold"
+                                               TextColor="{Binding StatusTextColor}" />
+
+                                    </Border>
+
+                                </Grid>
+
+                                <BoxView HeightRequest="1"
+                                         Color="#E8EFF2" />
+
+                                <!-- ORDER DETAILS -->
+                                <Grid ColumnDefinitions="*,Auto">
+
+                                    <VerticalStackLayout Spacing="5">
+
+                                        <Label Text="{Binding ItemsSummary}"
+                                               FontSize="13"
+                                               FontAttributes="Bold"
+                                               TextColor="{StaticResource HeadingText}" />
+
+                                        <Label Text="{Binding QuantitySummary}"
+                                               FontSize="12"
+                                               TextColor="{StaticResource BodyText}" />
+
+                                        <Label Text="{Binding Barangay}"
+                                               FontSize="11"
+                                               TextColor="{StaticResource MutedText}" />
+
+                                    </VerticalStackLayout>
+
+                                    <VerticalStackLayout Grid.Column="1"
+                                                         HorizontalOptions="End"
+                                                         Spacing="4">
+
+                                        <Label Text="TOTAL"
+                                               FontSize="10"
+                                               TextColor="{StaticResource MutedText}"
+                                               HorizontalTextAlignment="End" />
+
+                                        <Label Text="{Binding TotalAmountText}"
+                                               FontSize="17"
+                                               FontAttributes="Bold"
+                                               TextColor="{StaticResource Secondary}"
+                                               HorizontalTextAlignment="End" />
+
+                                    </VerticalStackLayout>
+
+                                </Grid>
+
+                                <Button Text="View Order Details"
+                                        BackgroundColor="{StaticResource Primary}"
+                                        TextColor="White"
+                                        CornerRadius="10"
+                                        HeightRequest="43"
+                                        FontSize="13"
+                                        Clicked="OnViewOrderClicked"
+                                        CommandParameter="{Binding .}" />
+
+                            </VerticalStackLayout>
+
+                        </Border>
+
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+
+            </CollectionView>
+
+            <ActivityIndicator
+                x:Name="LoadingIndicator"
+                IsRunning="False"
+                IsVisible="False"
+                Color="{StaticResource Secondary}"
+                HorizontalOptions="Center"
+                VerticalOptions="Center" />
+
+        </Grid>
+
+        <ContentView x:Name="BottomNavigationHost" Grid.Row="3" />
+
+    </Grid>
+
+</ContentPage>
