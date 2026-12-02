@@ -128,9 +128,12 @@ public partial class AuthPage : ContentPage
         border.BackgroundColor = selected ? Theme.Surface : Colors.Transparent;
         label.TextColor = selected ? Theme.Ink : Theme.InkMuted;
         label.FontFamily = selected ? "OpenSansSemibold" : "OpenSansRegular";
+        // The selected segment gets a whisper of a shadow; the other one gets a
+        // zero-opacity shadow rather than null, because VisualElement.Shadow is
+        // non-nullable under this project's nullable settings.
         border.Shadow = selected
             ? new Shadow { Brush = new SolidColorBrush(Theme.Ink), Offset = new Point(0, 1), Radius = 4, Opacity = 0.08f }
-            : null;
+            : new Shadow { Brush = new SolidColorBrush(Colors.Transparent), Offset = new Point(0, 0), Radius = 0, Opacity = 0 };
     }
 
     // ==========================================
