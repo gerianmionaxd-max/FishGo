@@ -1,14 +1,14 @@
 FISHGO BUYER MODULE - DEVELOPMENT BUILD
 
 Included:
-- Startup role selection (Buyer / Seller)
+- Startup unified FishGo sign-in / sign-up screen (Buyer or Seller, handled by Pages/Auth/AuthPage)
 - Buyer registration and login endpoints (BCrypt password hashing)
 - Public available-product browse/search endpoint
 - Buyer home, cart, checkout, order list/tracking status, profile and favorites placeholder pages
 - Multi-seller cart is split into one order per seller at checkout
 - COD checkout creates orders through the existing seller order API
 - GCash choice is deliberately blocked with an explanatory message until PayMongo credentials, merchant approval, payment intent/checkout flow, and signed webhook verification are configured.
-- FishGo logo and supplied SVG icon assets copied into Resources/Images.
+- FishGo logo and SVG icon set compiled into the app (see docs/UI_REDESIGN.md for the icon pipeline).
 
 Important incomplete items before production:
 1. No live PayMongo integration or automatic seller payouts. These require PayMongo marketplace/linked-account approval, merchant credentials and server-side webhook verification.
@@ -18,6 +18,8 @@ Important incomplete items before production:
 5. Authentication currently returns buyer IDs but does not use JWT/session authorization. Protect all buyer/seller endpoints before deployment.
 6. Multi-seller checkout creates seller orders sequentially, not as one atomic transaction. Production checkout needs idempotency, stock reservation, payment reconciliation and rollback handling.
 7. Buyer registration/login and product browsing require the existing MongoDB configuration and running API.
+
+Note: the seller and buyer UI was redesigned on this branch - see docs/UI_REDESIGN.md.
 
 Local Android emulator:
 API terminal: dotnet run --urls "http://0.0.0.0:5120"

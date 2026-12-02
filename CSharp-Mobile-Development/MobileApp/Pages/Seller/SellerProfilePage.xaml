@@ -3,272 +3,247 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="MobileApp.Pages.Seller.SellerProfilePage"
-    Title="My Profile"
     Shell.NavBarIsVisible="False"
-    BackgroundColor="#F1F7F9">
+    BackgroundColor="{StaticResource Canvas}">
 
     <Grid RowDefinitions="*,Auto">
 
         <ScrollView Grid.Row="0">
-            <VerticalStackLayout Padding="20,30" Spacing="20">
+            <VerticalStackLayout Padding="20,52,20,24" Spacing="18">
 
-                <!-- HEADER -->
-                <VerticalStackLayout Spacing="4">
-                    <Label Text="My Profile"
-                           FontSize="26"
-                           FontAttributes="Bold"
-                           TextColor="#073B5C" />
-
-                    <Label Text="Manage your seller account and business information."
-                           FontSize="13"
-                           TextColor="#526875" />
+                <!-- Header -->
+                <VerticalStackLayout Spacing="3">
+                    <Label Text="ACCOUNT" Style="{StaticResource MicroLabel}" />
+                    <Label Text="Seller profile" Style="{StaticResource PageTitle}" />
+                    <Label Text="Your details, as buyers and FishGo see them."
+                           Style="{StaticResource Description}" />
                 </VerticalStackLayout>
 
-                <!-- PROFILE HEADER -->
-                <Border BackgroundColor="#073B5C"
-                        StrokeThickness="0"
-                        Padding="22"
-                        StrokeShape="RoundRectangle 20">
+                <!-- Identity -->
+                <Border Style="{StaticResource Card}" Padding="18,20">
+                    <VerticalStackLayout Spacing="14">
 
-                    <VerticalStackLayout Spacing="12"
-                                         HorizontalOptions="Center">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
 
-                        <Border WidthRequest="110"
-                                HeightRequest="110"
-                                BackgroundColor="White"
-                                StrokeThickness="0"
-                                StrokeShape="RoundRectangle 55">
+                            <Border BackgroundColor="{StaticResource AccentSoft}"
+                                    StrokeThickness="0"
+                                    HeightRequest="66"
+                                    WidthRequest="66"
+                                    StrokeShape="RoundRectangle 33">
 
-                            <Grid>
-                                <Image x:Name="ProfileImage"
-                                       Aspect="AspectFill"
-                                       IsVisible="False" />
+                                <Grid>
+                                    <Label x:Name="ProfileInitialsLabel"
+                                           Text="S"
+                                           FontSize="23"
+                                           FontFamily="OpenSansSemibold"
+                                           TextColor="{StaticResource Accent}"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center" />
 
-                                <Label x:Name="ProfileInitialsLabel"
-                                       Text="S"
-                                       FontSize="40"
-                                       FontAttributes="Bold"
-                                       TextColor="#087E8B"
-                                       HorizontalOptions="Center"
-                                       VerticalOptions="Center" />
-                            </Grid>
-                        </Border>
+                                    <Image x:Name="ProfileImage"
+                                           Aspect="AspectFill"
+                                           IsVisible="False" />
+                                </Grid>
+                            </Border>
 
-                        <Label x:Name="ProfileNameLabel"
-                               Text="Seller Name"
-                               FontSize="21"
-                               FontAttributes="Bold"
-                               TextColor="White"
-                               HorizontalTextAlignment="Center" />
+                            <VerticalStackLayout Grid.Column="1"
+                                                 Spacing="3"
+                                                 VerticalOptions="Center">
 
-                        <Label x:Name="ProfileBusinessLabel"
-                               Text="My Seafood Store"
-                               FontSize="13"
-                               TextColor="#D5EAF0"
-                               HorizontalTextAlignment="Center" />
+                                <Label x:Name="ProfileNameLabel"
+                                       Text="Seller Name"
+                                       FontSize="18"
+                                       CharacterSpacing="-0.3"
+                                       FontFamily="OpenSansSemibold"
+                                       TextColor="{StaticResource Ink}" />
 
-                        <Border BackgroundColor="#164F67"
-                                StrokeThickness="0"
-                                Padding="12,5"
-                                StrokeShape="RoundRectangle 20">
+                                <Label x:Name="ProfileBusinessLabel"
+                                       Text="My Seafood Store"
+                                       FontSize="12.5"
+                                       TextColor="{StaticResource InkMuted}" />
 
-                            <Label x:Name="AccountStatusLabel"
-                                   Text="ACTIVE SELLER"
-                                   FontSize="10"
-                                   FontAttributes="Bold"
-                                   TextColor="#20C5C1" />
-                        </Border>
+                                <Border BackgroundColor="{StaticResource SuccessSoft}"
+                                        StrokeThickness="0"
+                                        Padding="9,4"
+                                        HorizontalOptions="Start"
+                                        Margin="0,4,0,0">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="8" />
+                                    </Border.StrokeShape>
 
-                        <!-- PROFILE PHOTO CONTROLS -->
-                        <Label Text="Update your profile picture"
-                               FontSize="12"
-                               TextColor="#D5EAF0" />
+                                    <Label x:Name="AccountStatusLabel"
+                                           Text="ACTIVE SELLER"
+                                           FontSize="9.5"
+                                           CharacterSpacing="1.2"
+                                           FontFamily="OpenSansSemibold"
+                                           TextColor="{StaticResource Success}" />
+                                </Border>
+                            </VerticalStackLayout>
+                        </Grid>
 
-                        <Grid ColumnDefinitions="*,*"
-                              ColumnSpacing="10">
+                        <BoxView Style="{StaticResource Hairline}" />
 
-                            <Button Text="📷 Camera"
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                            <Button Text="Camera"
+                                    ImageSource="ic_camera_muted.png"
                                     FontSize="12"
-                                    BackgroundColor="White"
-                                    TextColor="#073B5C"
+                                    HeightRequest="38"
                                     CornerRadius="12"
+                                    Padding="12,0"
+                                    BackgroundColor="{StaticResource SurfaceMuted}"
+                                    TextColor="{StaticResource Ink}"
                                     Clicked="OnTakePhotoClicked" />
 
                             <Button Grid.Column="1"
-                                    Text="🖼 Gallery"
+                                    Text="Gallery"
+                                    ImageSource="ic_image_muted.png"
                                     FontSize="12"
-                                    BackgroundColor="White"
-                                    TextColor="#073B5C"
+                                    HeightRequest="38"
                                     CornerRadius="12"
+                                    Padding="12,0"
+                                    BackgroundColor="{StaticResource SurfaceMuted}"
+                                    TextColor="{StaticResource Ink}"
                                     Clicked="OnChoosePhotoClicked" />
                         </Grid>
 
                         <Button x:Name="UploadProfilePhotoButton"
-                                Text="Upload Profile Picture"
-                                BackgroundColor="#20C5C1"
-                                TextColor="#073B5C"
-                                FontAttributes="Bold"
-                                CornerRadius="12"
-                                HeightRequest="45"
-                                IsVisible="False"
+                                Text="Upload profile photo"
+                                Style="{StaticResource GhostButton}"
+                                HeightRequest="44"
+                                FontSize="13"
                                 Clicked="OnUploadProfilePhotoClicked" />
-
                     </VerticalStackLayout>
                 </Border>
 
-                <!-- PERSONAL INFORMATION -->
-                <Border BackgroundColor="White"
-                        Stroke="#E2EDF0"
-                        StrokeShape="RoundRectangle 18"
-                        Padding="18">
+                <!-- Personal information -->
+                <VerticalStackLayout Spacing="9">
 
-                    <VerticalStackLayout Spacing="15">
+                    <Label Text="Personal information" Style="{StaticResource SectionTitle}" />
 
-                        <Label Text="Personal Information"
-                               FontSize="17"
-                               FontAttributes="Bold"
-                               TextColor="#073B5C" />
+                    <Border Style="{StaticResource Card}">
+                        <VerticalStackLayout Spacing="14">
 
-                        <VerticalStackLayout Spacing="6">
-                            <Label Text="Full Name"
-                                   FontSize="12"
-                                   FontAttributes="Bold"
-                                   TextColor="#526875" />
+                            <VerticalStackLayout Spacing="7">
+                                <Label Text="Full name" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource InputShell}">
+                                    <Entry x:Name="FullNameEntry"
+                                           Placeholder="Your full name"
+                                           IsReadOnly="True"
+                                           Style="{StaticResource InputField}" />
+                                </Border>
+                            </VerticalStackLayout>
 
-                            <Entry x:Name="FullNameEntry"
-                                   Placeholder="Enter your full name"
-                                   BackgroundColor="#F5F9FA"
-                                   TextColor="#073B5C"
-                                   PlaceholderColor="#91A4AE"
-                                   IsReadOnly="True" />
+                            <VerticalStackLayout Spacing="7">
+                                <Label Text="Email address" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource InputShell}">
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+                                        <Image Source="ic_mail_muted.png"
+                                               HeightRequest="18" WidthRequest="18"
+                                               VerticalOptions="Center" />
+                                        <Entry x:Name="EmailEntry"
+                                               Grid.Column="1"
+                                               Placeholder="you@email.com"
+                                               Keyboard="Email"
+                                               IsReadOnly="True"
+                                               Style="{StaticResource InputField}" />
+                                    </Grid>
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Spacing="7">
+                                <Label Text="Phone number" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource InputShell}">
+                                    <Entry x:Name="PhoneEntry"
+                                           Placeholder="+63"
+                                           Keyboard="Telephone"
+                                           IsReadOnly="True"
+                                           Style="{StaticResource InputField}" />
+                                </Border>
+                            </VerticalStackLayout>
                         </VerticalStackLayout>
-
-                        <VerticalStackLayout Spacing="6">
-                            <Label Text="Email Address"
-                                   FontSize="12"
-                                   FontAttributes="Bold"
-                                   TextColor="#526875" />
-
-                            <Entry x:Name="EmailEntry"
-                                   Placeholder="Enter your email"
-                                   Keyboard="Email"
-                                   BackgroundColor="#F5F9FA"
-                                   TextColor="#073B5C"
-                                   PlaceholderColor="#91A4AE"
-                                   IsReadOnly="True" />
-                        </VerticalStackLayout>
-
-                        <VerticalStackLayout Spacing="6">
-                            <Label Text="Phone Number"
-                                   FontSize="12"
-                                   FontAttributes="Bold"
-                                   TextColor="#526875" />
-
-                            <Entry x:Name="PhoneEntry"
-                                   Placeholder="Enter your phone number"
-                                   Keyboard="Telephone"
-                                   BackgroundColor="#F5F9FA"
-                                   TextColor="#073B5C"
-                                   PlaceholderColor="#91A4AE"
-                                   IsReadOnly="True" />
-                        </VerticalStackLayout>
-
-                    </VerticalStackLayout>
-                </Border>
-
-                <!-- BUSINESS INFORMATION -->
-                <Border BackgroundColor="White"
-                        Stroke="#E2EDF0"
-                        StrokeShape="RoundRectangle 18"
-                        Padding="18">
-
-                    <VerticalStackLayout Spacing="15">
-
-                        <Label Text="Business Information"
-                               FontSize="17"
-                               FontAttributes="Bold"
-                               TextColor="#073B5C" />
-
-                        <VerticalStackLayout Spacing="6">
-                            <Label Text="Business Name"
-                                   FontSize="12"
-                                   FontAttributes="Bold"
-                                   TextColor="#526875" />
-
-                            <Entry x:Name="BusinessNameEntry"
-                                   Placeholder="Enter your business name"
-                                   BackgroundColor="#F5F9FA"
-                                   TextColor="#073B5C"
-                                   PlaceholderColor="#91A4AE"
-                                   IsReadOnly="True" />
-                        </VerticalStackLayout>
-
-                        <VerticalStackLayout Spacing="6">
-                            <Label Text="Account Created"
-                                   FontSize="12"
-                                   FontAttributes="Bold"
-                                   TextColor="#526875" />
-
-                            <Label x:Name="CreatedAtLabel"
-                                   Text="Not available"
-                                   FontSize="14"
-                                   TextColor="#073B5C" />
-                        </VerticalStackLayout>
-
-                    </VerticalStackLayout>
-                </Border>
-
-                <!-- PROFILE ACTIONS -->
-                <VerticalStackLayout Spacing="12">
-
-                    <Button x:Name="EditProfileButton"
-                            Text="Edit Profile"
-                            BackgroundColor="#073B5C"
-                            TextColor="White"
-                            CornerRadius="14"
-                            HeightRequest="52"
-                            FontAttributes="Bold"
-                            Clicked="OnEditProfileClicked" />
-
-                    <Button x:Name="SaveChangesButton"
-                            Text="Save Changes"
-                            BackgroundColor="#087E8B"
-                            TextColor="White"
-                            CornerRadius="14"
-                            HeightRequest="52"
-                            FontAttributes="Bold"
-                            IsVisible="False"
-                            Clicked="OnSaveChangesClicked" />
-
-                    <Button x:Name="CancelEditButton"
-                            Text="Cancel"
-                            BackgroundColor="#E2EDF0"
-                            TextColor="#073B5C"
-                            CornerRadius="14"
-                            HeightRequest="48"
-                            IsVisible="False"
-                            Clicked="OnCancelEditClicked" />
-
-                    <Button Text="Log Out"
-                            BackgroundColor="#FFF0F0"
-                            TextColor="#D9534F"
-                            CornerRadius="14"
-                            HeightRequest="52"
-                            FontAttributes="Bold"
-                            Clicked="OnLogoutClicked" />
-
+                    </Border>
                 </VerticalStackLayout>
 
-                <Label Text="FishGo Seller Account"
-                       FontSize="11"
-                       TextColor="#91A4AE"
-                       HorizontalTextAlignment="Center"
-                       Margin="0,5,0,15" />
+                <!-- Business information -->
+                <VerticalStackLayout Spacing="9">
+
+                    <Label Text="Business information" Style="{StaticResource SectionTitle}" />
+
+                    <Border Style="{StaticResource Card}">
+                        <VerticalStackLayout Spacing="14">
+
+                            <VerticalStackLayout Spacing="7">
+                                <Label Text="Store name" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource InputShell}">
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+                                        <Image Source="ic_store_muted.png"
+                                               HeightRequest="18" WidthRequest="18"
+                                               VerticalOptions="Center" />
+                                        <Entry x:Name="BusinessNameEntry"
+                                               Grid.Column="1"
+                                               Placeholder="Store name"
+                                               IsReadOnly="True"
+                                               Style="{StaticResource InputField}" />
+                                    </Grid>
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <BoxView Style="{StaticResource Hairline}" />
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="Account created"
+                                       FontSize="12.5"
+                                       TextColor="{StaticResource InkSoft}"
+                                       VerticalOptions="Center" />
+                                <Label x:Name="CreatedAtLabel"
+                                       Grid.Column="1"
+                                       Text="Not available"
+                                       FontSize="12.5"
+                                       FontFamily="OpenSansSemibold"
+                                       TextColor="{StaticResource Ink}" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- Actions -->
+                <VerticalStackLayout Spacing="10">
+
+                    <Button x:Name="EditProfileButton"
+                            Text="Edit profile"
+                            Style="{StaticResource PrimaryButton}"
+                            Clicked="OnEditProfileClicked" />
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button x:Name="SaveChangesButton"
+                                Text="Save changes"
+                                Style="{StaticResource AccentButton}"
+                                IsVisible="False"
+                                Clicked="OnSaveChangesClicked" />
+
+                        <Button x:Name="CancelEditButton"
+                                Grid.Column="1"
+                                Text="Cancel"
+                                Style="{StaticResource GhostButton}"
+                                IsVisible="False"
+                                Clicked="OnCancelEditClicked" />
+                    </Grid>
+
+                    <BoxView Style="{StaticResource Hairline}" Margin="0,4" />
+
+                    <Button Text="Log out"
+                            Style="{StaticResource DangerQuietButton}"
+                            Clicked="OnLogoutClicked" />
+
+                    <Label Text="FishGo Seller · v1.0"
+                           FontSize="11"
+                           TextColor="{StaticResource InkMuted}"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
 
             </VerticalStackLayout>
         </ScrollView>
 
-<!-- Shared Seller Navigation -->
         <ContentView x:Name="BottomNavigationHost" Grid.Row="1" />
     </Grid>
 </ContentPage>

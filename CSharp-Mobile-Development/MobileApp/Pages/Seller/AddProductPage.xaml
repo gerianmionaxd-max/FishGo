@@ -4,25 +4,21 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="MobileApp.Pages.Seller.AddProductPage"
     Shell.NavBarIsVisible="False"
-    BackgroundColor="{StaticResource Background}">
+    BackgroundColor="{StaticResource Canvas}">
 
     <Grid RowDefinitions="Auto,*,Auto">
 
         <!-- Header -->
         <VerticalStackLayout Grid.Row="0"
-                             Padding="22,30,22,15"
+                             Padding="20,52,20,15"
                              Spacing="5">
 
-            <Label Text="MY INVENTORY"
-                   FontSize="12"
-                   CharacterSpacing="1.5"
-                   TextColor="{StaticResource Secondary}"
-                   FontAttributes="Bold" />
+            <Label Text="NEW LISTING" Style="{StaticResource MicroLabel}" />
 
-            <Label Text="Add Seafood Product"
+            <Label Text="Add a catch"
                    Style="{StaticResource PageTitle}" />
 
-            <Label Text="Provide the details of your seafood listing."
+            <Label Text="A clear photo and an honest price per kilo sell fastest."
                    Style="{StaticResource Description}" />
 
         </VerticalStackLayout>
@@ -34,9 +30,7 @@
 
                 <!-- Product Name -->
                 <VerticalStackLayout Spacing="6">
-                    <Label Text="Product Name"
-                           FontAttributes="Bold"
-                           TextColor="{StaticResource HeadingText}" />
+                    <Label Text="Product Name" Style="{StaticResource FieldLabel}" />
 
                     <Entry x:Name="ProductNameEntry"
                            Placeholder="e.g. Fresh Tuna"
@@ -45,9 +39,7 @@
 
                 <!-- Category -->
                 <VerticalStackLayout Spacing="6">
-                    <Label Text="Category"
-                           FontAttributes="Bold"
-                           TextColor="{StaticResource HeadingText}" />
+                    <Label Text="Category" Style="{StaticResource FieldLabel}" />
 
                     <Picker x:Name="CategoryPicker"
                             Title="Select seafood category"
@@ -57,9 +49,7 @@
 
                 <!-- Description -->
                 <VerticalStackLayout Spacing="6">
-                    <Label Text="Description"
-                           FontAttributes="Bold"
-                           TextColor="{StaticResource HeadingText}" />
+                    <Label Text="Description" Style="{StaticResource FieldLabel}" />
 
                     <Editor x:Name="DescriptionEditor"
                             Placeholder="Describe your seafood product..."
@@ -71,9 +61,7 @@
 
                 <!-- Price -->
                 <VerticalStackLayout Spacing="6">
-                    <Label Text="Price per Kilogram (₱)"
-                           FontAttributes="Bold"
-                           TextColor="{StaticResource HeadingText}" />
+                    <Label Text="Price per Kilogram (₱)" Style="{StaticResource FieldLabel}" />
 
                     <Entry x:Name="PriceEntry"
                            Placeholder="Enter price per kg"
@@ -83,9 +71,7 @@
 
                 <!-- Stock -->
                 <VerticalStackLayout Spacing="6">
-                    <Label Text="Available Stock (kg)"
-                           FontAttributes="Bold"
-                           TextColor="{StaticResource HeadingText}" />
+                    <Label Text="Available Stock (kg)" Style="{StaticResource FieldLabel}" />
 
                     <Entry x:Name="StockEntry"
                            Placeholder="Enter available kilograms"
@@ -97,12 +83,10 @@
                 
 <!-- Product Image -->
 <VerticalStackLayout Spacing="8">
-    <Label Text="Product Image"
-           FontAttributes="Bold"
-           TextColor="{StaticResource HeadingText}" />
+    <Label Text="Product Image" Style="{StaticResource FieldLabel}" />
 
-    <Border BackgroundColor="{StaticResource CardBackground}"
-            Stroke="{StaticResource Secondary}"
+    <Border BackgroundColor="{StaticResource SurfaceMuted}"
+            Stroke="{StaticResource Line}"
             StrokeThickness="1"
             Padding="15"
             StrokeShape="RoundRectangle 14">
@@ -115,15 +99,15 @@
                              HorizontalOptions="Center">
 
             <Image x:Name="ProductImagePreview"
-                   Source="dotnet_bot.png"
-                   HeightRequest="150"
-                   WidthRequest="180"
+                   Source="ic_image_muted.png"
+                   HeightRequest="56"
+                   WidthRequest="56"
                    Aspect="AspectFit" />
 
-            <Label Text="Tap to add product photo"
-                   FontSize="14"
-                   FontAttributes="Bold"
-                   TextColor="{StaticResource Secondary}"
+            <Label Text="Tap to add a photo"
+                   FontSize="13"
+                   FontFamily="OpenSansSemibold"
+                   TextColor="{StaticResource Ink}"
                    HorizontalTextAlignment="Center" />
 
             <Label Text="Take a photo or choose from gallery"
@@ -142,7 +126,7 @@
         <!-- Bottom Buttons -->
         <Grid Grid.Row="2"
               Padding="20,12"
-              BackgroundColor="{StaticResource CardBackground}"
+              BackgroundColor="{StaticResource Surface}"
               ColumnDefinitions="*,*"
               ColumnSpacing="12">
 
@@ -151,7 +135,7 @@
                     Clicked="OnCancelClicked" />
 
             <Button Grid.Column="1"
-                    Text="Save Product"
+                    Text="Publish listing"
                     Style="{StaticResource PrimaryButton}"
                     Clicked="OnSaveProductClicked" />
 

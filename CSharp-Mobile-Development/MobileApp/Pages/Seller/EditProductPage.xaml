@@ -3,39 +3,35 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="MobileApp.Pages.Seller.EditProductPage"
     Shell.NavBarIsVisible="False"
-    BackgroundColor="{StaticResource Background}">
+    BackgroundColor="{StaticResource Canvas}">
 
     <ScrollView>
-        <VerticalStackLayout Padding="22,30,22,30" Spacing="16">
+        <VerticalStackLayout Padding="20,52,20,30" Spacing="16">
 
-            <Label Text="MY INVENTORY"
-                   FontSize="12"
-                   CharacterSpacing="1.5"
-                   TextColor="{StaticResource Secondary}"
-                   FontAttributes="Bold" />
+            <Label Text="INVENTORY" Style="{StaticResource MicroLabel}" />
 
-            <Label Text="Edit Product"
+            <Label Text="Edit listing"
                    Style="{StaticResource PageTitle}" />
 
-            <Label Text="Update your seafood product information."
+            <Label Text="Keep price and stock honest — buyers order on both."
                    Style="{StaticResource Description}" />
 
             <VerticalStackLayout Spacing="6">
-                <Label Text="Product Name" />
+                <Label Text="Product Name" Style="{StaticResource FieldLabel}" />
                 <Entry x:Name="ProductNameEntry"
                        Placeholder="Enter product name"
                        Style="{StaticResource InputField}" />
             </VerticalStackLayout>
 
             <VerticalStackLayout Spacing="6">
-                <Label Text="Category" />
+                <Label Text="Category" Style="{StaticResource FieldLabel}" />
                 <Picker x:Name="CategoryPicker"
                         Title="Select category"
                         BackgroundColor="{StaticResource InputBackground}" />
             </VerticalStackLayout>
 
             <VerticalStackLayout Spacing="6">
-                <Label Text="Description" />
+                <Label Text="Description" Style="{StaticResource FieldLabel}" />
                 <Editor x:Name="DescriptionEditor"
                         Placeholder="Describe your seafood product"
                         HeightRequest="100"
@@ -43,7 +39,7 @@
             </VerticalStackLayout>
 
             <VerticalStackLayout Spacing="6">
-                <Label Text="Price per kilogram (₱)" />
+                <Label Text="Price per kilogram (₱)" Style="{StaticResource FieldLabel}" />
                 <Entry x:Name="PriceEntry"
                        Placeholder="Enter price"
                        Keyboard="Numeric"
@@ -51,7 +47,7 @@
             </VerticalStackLayout>
 
             <VerticalStackLayout Spacing="6">
-                <Label Text="Stock (kg)" />
+                <Label Text="Stock (kg)" Style="{StaticResource FieldLabel}" />
                 <Entry x:Name="StockEntry"
                        Placeholder="Enter available stock"
                        Keyboard="Numeric"
@@ -61,11 +57,10 @@
             
 <VerticalStackLayout Spacing="8">
     <Label Text="Product Image"
-           FontAttributes="Bold"
-           TextColor="{StaticResource HeadingText}" />
+           Style="{StaticResource FieldLabel}" />
 
-    <Border BackgroundColor="{StaticResource InputBackground}"
-            Stroke="{StaticResource Secondary}"
+    <Border BackgroundColor="{StaticResource SurfaceMuted}"
+            Stroke="{StaticResource Line}"
             StrokeThickness="1"
             StrokeShape="RoundRectangle 14"
             Padding="12">
@@ -78,14 +73,15 @@
                              HorizontalOptions="Center">
 
             <Image x:Name="ProductImagePreview"
-                   Source="dotnet_bot.png"
-                   HeightRequest="150"
-                   WidthRequest="180"
+                   Source="ic_image_muted.png"
+                   HeightRequest="56"
+                   WidthRequest="56"
                    Aspect="AspectFit" />
 
-            <Label Text="Tap to add or change product photo"
+            <Label Text="Tap to change the photo"
                    FontSize="13"
-                   TextColor="{StaticResource Secondary}"
+                   FontFamily="OpenSansSemibold"
+                   TextColor="{StaticResource Ink}"
                    HorizontalTextAlignment="Center" />
 
             <Label Text="Take a photo or choose from gallery"
@@ -98,12 +94,12 @@
 </VerticalStackLayout>
 
 
-            <Button Text="Save Changes"
+            <Button Text="Save changes"
                     Style="{StaticResource PrimaryButton}"
                     Clicked="OnSaveChangesClicked" />
 
             <Button Text="Cancel"
-                    Style="{StaticResource SecondaryButton}"
+                    Style="{StaticResource GhostButton}"
                     Clicked="OnCancelClicked" />
 
         </VerticalStackLayout>

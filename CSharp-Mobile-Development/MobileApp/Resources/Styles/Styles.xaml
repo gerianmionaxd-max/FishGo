@@ -1,116 +1,314 @@
-﻿
+
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
-    <!-- Base Page Style -->
+    <!-- ============================================================
+         FISHGO · TYPE & COMPONENT SYSTEM
+         Rules of the house:
+           · One idea per card, generous white space, hairline borders.
+           · Headlines are semibold ink; labels are small caps in ink-muted.
+           · Money and stock use tabular-feeling numerals, never colour alone.
+           · Only the hero and the bottom bar get shadow; everything else
+             is defined by hairlines, like ruled paper.
+         ============================================================ -->
+
+    <!-- ========== Bases ========== -->
+
     <Style TargetType="Page" ApplyToDerivedTypes="True">
-        <Setter Property="Padding" Value="0"/>
-        <Setter Property="BackgroundColor"
-                Value="{StaticResource Background}"/>
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="BackgroundColor" Value="{StaticResource Canvas}" />
     </Style>
 
-    <!-- General Label -->
     <Style TargetType="Label">
-        <Setter Property="TextColor"
-                Value="{StaticResource BodyText}"/>
-        <Setter Property="FontFamily"
-                Value="OpenSansRegular"/>
-        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="TextColor" Value="{StaticResource InkSoft}" />
+        <Setter Property="FontFamily" Value="OpenSansRegular" />
+        <Setter Property="FontSize" Value="14" />
     </Style>
 
-    <!-- Main Heading -->
+    <Style TargetType="ActivityIndicator">
+        <Setter Property="Color" Value="{StaticResource Accent}" />
+    </Style>
+
+    <Style TargetType="Switch">
+        <Setter Property="OnColor" Value="{StaticResource Accent}" />
+        <Setter Property="ThumbColor" Value="{StaticResource Surface}" />
+    </Style>
+
+    <!-- ========== Type scale ========== -->
+
+    <!-- Oversized screen greeting, e.g. "Good morning" -->
+    <Style TargetType="Label" x:Key="Display">
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="30" />
+        <Setter Property="CharacterSpacing" Value="-0.6" />
+        <Setter Property="LineHeight" Value="1.15" />
+    </Style>
+
+    <!-- Standard screen title -->
     <Style TargetType="Label" x:Key="PageTitle">
-        <Setter Property="TextColor"
-                Value="{StaticResource HeadingText}"/>
-        <Setter Property="FontFamily"
-                Value="OpenSansSemibold"/>
-        <Setter Property="FontSize" Value="28"/>
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="CharacterSpacing" Value="-0.4" />
+        <Setter Property="LineHeight" Value="1.2" />
     </Style>
 
-    <!-- Section Heading -->
+    <!-- Section heading above a group of cards -->
     <Style TargetType="Label" x:Key="SectionTitle">
-        <Setter Property="TextColor"
-                Value="{StaticResource HeadingText}"/>
-        <Setter Property="FontFamily"
-                Value="OpenSansSemibold"/>
-        <Setter Property="FontSize" Value="18"/>
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="CharacterSpacing" Value="-0.2" />
     </Style>
 
-    <!-- Description -->
+    <!-- Small caps eyebrow, e.g. "STORE OVERVIEW" -->
+    <Style TargetType="Label" x:Key="MicroLabel">
+        <Setter Property="TextColor" Value="{StaticResource InkMuted}" />
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="CharacterSpacing" Value="1.8" />
+        <Setter Property="TextTransform" Value="Uppercase" />
+    </Style>
+
+    <!-- Label above an input -->
+    <Style TargetType="Label" x:Key="FieldLabel">
+        <Setter Property="TextColor" Value="{StaticResource InkSoft}" />
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="CharacterSpacing" Value="0.3" />
+    </Style>
+
+    <!-- Card headline -->
+    <Style TargetType="Label" x:Key="CardTitle">
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="16" />
+    </Style>
+
+    <!-- Big statistic inside a card -->
+    <Style TargetType="Label" x:Key="StatValue">
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="26" />
+        <Setter Property="CharacterSpacing" Value="-0.8" />
+    </Style>
+
+    <!-- Supporting copy -->
     <Style TargetType="Label" x:Key="Description">
-        <Setter Property="TextColor"
-                Value="{StaticResource MutedText}"/>
-        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="TextColor" Value="{StaticResource InkMuted}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="LineHeight" Value="1.35" />
     </Style>
 
-    <!-- Primary Button -->
-    <Style TargetType="Button" x:Key="PrimaryButton">
-        <Setter Property="BackgroundColor"
-                Value="{StaticResource Primary}"/>
-        <Setter Property="TextColor" Value="White"/>
-        <Setter Property="FontFamily"
-                Value="OpenSansSemibold"/>
-        <Setter Property="FontSize" Value="15"/>
-        <Setter Property="CornerRadius" Value="14"/>
-        <Setter Property="Padding" Value="16,14"/>
-        <Setter Property="HeightRequest" Value="54"/>
-        <Setter Property="BorderWidth" Value="0"/>
+    <Style TargetType="Label" x:Key="Caption">
+        <Setter Property="TextColor" Value="{StaticResource InkMuted}" />
+        <Setter Property="FontSize" Value="12" />
     </Style>
 
-    <!-- Secondary Button -->
-    <Style TargetType="Button" x:Key="SecondaryButton">
-        <Setter Property="BackgroundColor"
-                Value="{StaticResource CardBackground}"/>
-        <Setter Property="TextColor"
-                Value="{StaticResource Primary}"/>
-        <Setter Property="FontFamily"
-                Value="OpenSansSemibold"/>
-        <Setter Property="FontSize" Value="14"/>
-        <Setter Property="CornerRadius" Value="14"/>
-        <Setter Property="Padding" Value="16,12"/>
-        <Setter Property="HeightRequest" Value="50"/>
-        <Setter Property="BorderWidth" Value="1"/>
-        <Setter Property="BorderColor"
-                Value="{StaticResource Primary}"/>
+    <Style TargetType="Label" x:Key="BodyStrong">
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="14" />
     </Style>
 
-    <!-- Input Fields -->
-    <Style TargetType="Entry" x:Key="InputField">
-        <Setter Property="BackgroundColor"
-                Value="{StaticResource CardBackground}"/>
-        <Setter Property="TextColor"
-                Value="{StaticResource BodyText}"/>
-        <Setter Property="PlaceholderColor"
-                Value="{StaticResource MutedText}"/>
-        <Setter Property="FontSize" Value="14"/>
-        <Setter Property="HeightRequest" Value="52"/>
+    <!-- Price emphasis -->
+    <Style TargetType="Label" x:Key="Price">
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="17" />
+        <Setter Property="CharacterSpacing" Value="-0.3" />
     </Style>
 
-    <!-- Card -->
+    <!-- ========== Surfaces ========== -->
+
     <Style TargetType="Border" x:Key="Card">
-        <Setter Property="BackgroundColor"
-                Value="{StaticResource CardBackground}"/>
-        <Setter Property="Stroke"
-                Value="{StaticResource Gray200}"/>
-        <Setter Property="StrokeThickness" Value="1"/>
+        <Setter Property="BackgroundColor" Value="{StaticResource Surface}" />
+        <Setter Property="Stroke" Value="{StaticResource Line}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Padding" Value="18" />
         <Setter Property="StrokeShape">
             <Setter.Value>
-                <RoundRectangle CornerRadius="18"/>
+                <RoundRectangle CornerRadius="18" />
             </Setter.Value>
         </Setter>
-        <Setter Property="Padding" Value="16"/>
     </Style>
 
+    <Style TargetType="Border" x:Key="CardTight" BasedOn="{StaticResource Card}">
+        <Setter Property="Padding" Value="14" />
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="16" />
+            </Setter.Value>
+        </Setter>
+    </Style>
 
-    <!-- Compatibility styles for MainPage -->
-    <Style TargetType="Label"
-           x:Key="Headline"
-           BasedOn="{StaticResource PageTitle}" />
+    <!-- Navy hero, the only element allowed a shadow -->
+    <Style TargetType="Border" x:Key="HeroCard">
+        <Setter Property="Background" Value="{StaticResource SeaGradient}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="Padding" Value="20" />
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="22" />
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Shadow">
+            <Setter.Value>
+                <Shadow Brush="#0B3B54" Offset="0,6" Radius="18" Opacity="0.18" />
+            </Setter.Value>
+        </Setter>
+    </Style>
 
-    <Style TargetType="Label"
-           x:Key="SubHeadline"
-           BasedOn="{StaticResource Description}" />
+    <!-- Muted inset panel inside a card -->
+    <Style TargetType="Border" x:Key="Inset">
+        <Setter Property="BackgroundColor" Value="{StaticResource SurfaceMuted}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="Padding" Value="14" />
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="14" />
+            </Setter.Value>
+        </Setter>
+    </Style>
 
+    <!-- Soft square behind an icon -->
+    <Style TargetType="Border" x:Key="IconTile">
+        <Setter Property="BackgroundColor" Value="{StaticResource SurfaceMuted}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="HeightRequest" Value="42" />
+        <Setter Property="WidthRequest" Value="42" />
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="13" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="Border" x:Key="IconTileAccent" BasedOn="{StaticResource IconTile}">
+        <Setter Property="BackgroundColor" Value="{StaticResource AccentSoft}" />
+    </Style>
+
+    <Style TargetType="BoxView" x:Key="Hairline">
+        <Setter Property="HeightRequest" Value="1" />
+        <Setter Property="Color" Value="{StaticResource Line}" />
+        <Setter Property="HorizontalOptions" Value="Fill" />
+    </Style>
+
+    <!-- ========== Buttons ========== -->
+
+    <Style TargetType="Button" x:Key="PrimaryButton">
+        <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+        <Setter Property="TextColor" Value="{StaticResource White}" />
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="CharacterSpacing" Value="0.2" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="HeightRequest" Value="54" />
+        <Setter Property="BorderWidth" Value="0" />
+        <Setter Property="Padding" Value="18,0" />
+    </Style>
+
+    <Style TargetType="Button" x:Key="AccentButton" BasedOn="{StaticResource PrimaryButton}">
+        <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
+    </Style>
+
+    <Style TargetType="Button" x:Key="GhostButton" BasedOn="{StaticResource PrimaryButton}">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+        <Setter Property="BorderColor" Value="{StaticResource LineStrong}" />
+        <Setter Property="BorderWidth" Value="1" />
+    </Style>
+
+    <Style TargetType="Button" x:Key="QuietButton">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{StaticResource Accent}" />
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="BorderWidth" Value="0" />
+        <Setter Property="Padding" Value="6,0" />
+        <Setter Property="HeightRequest" Value="40" />
+    </Style>
+
+    <Style TargetType="Button" x:Key="DangerQuietButton" BasedOn="{StaticResource QuietButton}">
+        <Setter Property="TextColor" Value="{StaticResource Danger}" />
+    </Style>
+
+    <!-- Compact action used inside list rows -->
+    <Style TargetType="Button" x:Key="SmallButton" BasedOn="{StaticResource PrimaryButton}">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="HeightRequest" Value="34" />
+        <Setter Property="CornerRadius" Value="11" />
+        <Setter Property="Padding" Value="12,0" />
+    </Style>
+
+    <!-- Back arrow: icon-only, borderless -->
+    <Style TargetType="ImageButton" x:Key="IconButton">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="BorderWidth" Value="0" />
+        <Setter Property="Padding" Value="6" />
+        <Setter Property="HeightRequest" Value="40" />
+        <Setter Property="WidthRequest" Value="40" />
+        <Setter Property="Aspect" Value="AspectFit" />
+    </Style>
+
+    <!-- ========== Inputs ========== -->
+
+    <!-- Wrap every Entry/Picker/Editor in this shell; it draws the field. -->
+    <Style TargetType="Border" x:Key="InputShell">
+        <Setter Property="BackgroundColor" Value="{StaticResource Surface}" />
+        <Setter Property="Stroke" Value="{StaticResource Line}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Padding" Value="14,2" />
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="14" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="Entry" x:Key="InputField">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+        <Setter Property="PlaceholderColor" Value="{StaticResource InkMuted}" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="HeightRequest" Value="50" />
+        <Setter Property="MinimumHeightRequest" Value="50" />
+    </Style>
+
+    <Style TargetType="Editor" x:Key="InputEditor">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+        <Setter Property="PlaceholderColor" Value="{StaticResource InkMuted}" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="AutoSize" Value="TextChanges" />
+    </Style>
+
+    <Style TargetType="Picker" x:Key="InputPicker">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+        <Setter Property="TitleColor" Value="{StaticResource InkMuted}" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="HeightRequest" Value="50" />
+    </Style>
+
+    <!-- Search box used on the buyer side -->
+    <Style TargetType="Border" x:Key="SearchShell">
+        <Setter Property="BackgroundColor" Value="{StaticResource Surface}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="16" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ========== Compatibility (older pages reference these) ========== -->
+
+    <Style TargetType="Label" x:Key="Headline" BasedOn="{StaticResource PageTitle}" />
+    <Style TargetType="Label" x:Key="SubHeadline" BasedOn="{StaticResource Description}" />
+    <Style TargetType="Button" x:Key="SecondaryButton" BasedOn="{StaticResource GhostButton}" />
 
 </ResourceDictionary>

@@ -4,43 +4,38 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="MobileApp.Pages.Seller.SellerOrderDetailsPage"
     Title="Order Details"
-    BackgroundColor="{StaticResource PageBackground}"
+    BackgroundColor="{StaticResource Canvas}"
     Shell.NavBarIsVisible="False">
 
     <Grid RowDefinitions="Auto,*">
 
         <!-- HEADER -->
         <Grid Grid.Row="0"
-              Padding="20,18"
-              BackgroundColor="{StaticResource Primary}"
-              ColumnDefinitions="Auto,*">
+              Padding="16,50,20,14"
+              ColumnDefinitions="Auto,*"
+              ColumnSpacing="8">
 
-            <Button Text="‹"
-                    FontSize="30"
-                    TextColor="White"
-                    BackgroundColor="Transparent"
-                    WidthRequest="45"
-                    HeightRequest="45"
+            <Button ImageSource="ic_chevron_left.png"
+                    BackgroundColor="{StaticResource SurfaceMuted}"
+                    WidthRequest="40"
+                    HeightRequest="40"
+                    Padding="9"
+                    CornerRadius="13"
+                    VerticalOptions="Center"
                     Clicked="OnBackClicked" />
 
             <VerticalStackLayout Grid.Column="1"
-                                 Spacing="3"
+                                 Spacing="2"
                                  VerticalOptions="Center">
-                <Label Text="SELLER CENTER"
-                       FontSize="11"
-                       FontAttributes="Bold"
-                       TextColor="#A9DCE2"
-                       CharacterSpacing="2" />
+                <Label Text="FULFILMENT" Style="{StaticResource MicroLabel}" />
 
-                <Label Text="Order Details"
-                       FontSize="23"
-                       FontAttributes="Bold"
-                       TextColor="White" />
+                <Label Text="Order details"
+                       Style="{StaticResource PageTitle}" />
             </VerticalStackLayout>
         </Grid>
 
         <ScrollView Grid.Row="1">
-            <VerticalStackLayout Padding="18" Spacing="16">
+            <VerticalStackLayout Padding="20,4,20,24" Spacing="14">
 
                 <ActivityIndicator
                     x:Name="LoadingIndicator"
@@ -50,7 +45,7 @@
 
                 <!-- ORDER INFORMATION -->
                 <Border BackgroundColor="{StaticResource CardBackground}"
-                        Stroke="#E2EBEF"
+                        Stroke="#E4E9E7"
                         StrokeThickness="1"
                         Padding="18"
                         StrokeShape="RoundRectangle 16">
@@ -75,7 +70,7 @@
                                TextColor="{StaticResource MutedText}" />
 
                         <BoxView HeightRequest="1"
-                                 Color="#E8EFF2" />
+                                 Color="#E4E9E7" />
 
                         <Grid ColumnDefinitions="*,Auto">
                             <Label Text="Order Status"
@@ -103,7 +98,7 @@
                 <Border x:Name="OrderActionsCard"
                         IsVisible="False"
                         BackgroundColor="{StaticResource CardBackground}"
-                        Stroke="#E2EBEF"
+                        Stroke="#E4E9E7"
                         StrokeThickness="1"
                         Padding="18"
                         StrokeShape="RoundRectangle 16">
@@ -210,7 +205,7 @@
 
                 <!-- DELIVERY INFORMATION -->
                 <Border BackgroundColor="{StaticResource CardBackground}"
-                        Stroke="#E2EBEF"
+                        Stroke="#E4E9E7"
                         StrokeThickness="1"
                         Padding="18"
                         StrokeShape="RoundRectangle 16">
@@ -247,7 +242,7 @@
 
                 <!-- PAYMENT INFORMATION -->
                 <Border BackgroundColor="{StaticResource CardBackground}"
-                        Stroke="#E2EBEF"
+                        Stroke="#E4E9E7"
                         StrokeThickness="1"
                         Padding="18"
                         StrokeShape="RoundRectangle 16">
@@ -291,7 +286,7 @@
 
                 <!-- ORDERED PRODUCTS -->
                 <Border BackgroundColor="{StaticResource CardBackground}"
-                        Stroke="#E2EBEF"
+                        Stroke="#E4E9E7"
                         StrokeThickness="1"
                         Padding="18"
                         StrokeShape="RoundRectangle 16">
@@ -398,7 +393,7 @@
                 <Border x:Name="CompletionProofCard"
                         IsVisible="False"
                         BackgroundColor="{StaticResource CardBackground}"
-                        Stroke="#E2EBEF"
+                        Stroke="#E4E9E7"
                         StrokeThickness="1"
                         Padding="18"
                         StrokeShape="RoundRectangle 16">

@@ -3,298 +3,226 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="MobileApp.Pages.Seller.SellerAnalyticsPage"
-    Title="Sales Analytics"
-    BackgroundColor="#F1F7F9">
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="{StaticResource Canvas}">
 
     <Grid RowDefinitions="*,Auto">
-    <ScrollView Grid.Row="0">
-        <VerticalStackLayout Padding="20" Spacing="20">
 
-            <!-- HEADER -->
-            <Grid ColumnDefinitions="*,Auto,Auto">
-                <VerticalStackLayout Spacing="4">
-                    <Label
-                        Text="Sales Analytics"
-                        FontSize="25"
-                        FontAttributes="Bold"
-                        TextColor="#073B5C" />
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout Padding="20,52,20,24" Spacing="18">
 
-                    <Label
-                        Text="Monitor your business performance"
-                        FontSize="13"
-                        TextColor="#526875" />
-                </VerticalStackLayout>
+                <!-- Header -->
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                    <VerticalStackLayout Spacing="3" VerticalOptions="Center">
+                        <Label Text="PERFORMANCE" Style="{StaticResource MicroLabel}" />
+                        <Label Text="Sales analytics" Style="{StaticResource PageTitle}" />
+                        <Label Text="How your catch is selling."
+                               Style="{StaticResource Description}" />
+                    </VerticalStackLayout>
 
-                <ContentView x:Name="SellerAvatarHost" Grid.Column="1" VerticalOptions="Center" Margin="0,0,8,0" />
+                    <ContentView x:Name="SellerAvatarHost"
+                                 Grid.Column="1"
+                                 VerticalOptions="Center" />
 
-                <Button
-                    Grid.Column="2"
-                    Text="↻"
-                    FontSize="23"
-                    WidthRequest="45"
-                    HeightRequest="45"
-                    CornerRadius="14"
-                    BackgroundColor="White"
-                    TextColor="#073B5C"
-                    Clicked="OnRefreshClicked" />
-            </Grid>
+                    <Button Grid.Column="2"
+                            ImageSource="ic_refresh.png"
+                            Padding="10"
+                            WidthRequest="40"
+                            HeightRequest="40"
+                            CornerRadius="13"
+                            BackgroundColor="{StaticResource SurfaceMuted}"
+                            VerticalOptions="Center"
+                            Clicked="OnRefreshClicked" />
+                </Grid>
 
-            <!-- REVENUE CARD -->
-            <Border
-                BackgroundColor="#073B5C"
-                StrokeThickness="0"
-                Padding="20"
-                StrokeShape="RoundRectangle 20">
+                <!-- Revenue hero -->
+                <Border Style="{StaticResource HeroCard}" Padding="20,18">
+                    <Grid RowDefinitions="Auto,Auto" RowSpacing="14">
 
-                <VerticalStackLayout Spacing="12">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <Label
-                            Text="TOTAL REVENUE"
-                            FontSize="12"
-                            FontAttributes="Bold"
-                            TextColor="#B8D8E5" />
+                        <Grid ColumnDefinitions="*,Auto">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="TOTAL REVENUE"
+                                       FontSize="10.5"
+                                       CharacterSpacing="1.6"
+                                       FontFamily="OpenSansSemibold"
+                                       TextColor="#9FC3CD" />
 
-                        <Label
-                            Grid.Column="1"
-                            Text="₱"
-                            FontSize="24"
-                            FontAttributes="Bold"
-                            TextColor="#20C5C1" />
+                                <Label x:Name="TotalRevenueLabel"
+                                       Text="₱0.00"
+                                       FontSize="30"
+                                       CharacterSpacing="-0.8"
+                                       FontFamily="OpenSansSemibold"
+                                       TextColor="{StaticResource White}" />
+
+                                <Label Text="Across every order you have fulfilled."
+                                       FontSize="12"
+                                       TextColor="#BCD5DC" />
+                            </VerticalStackLayout>
+
+                            <Border Grid.Column="1"
+                                    BackgroundColor="#1B4A61"
+                                    StrokeThickness="0"
+                                    HeightRequest="40"
+                                    WidthRequest="40"
+                                    VerticalOptions="Start">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="14" />
+                                </Border.StrokeShape>
+                                <Image Source="ic_chart_white.png"
+                                       HeightRequest="19" WidthRequest="19" />
+                            </Border>
+                        </Grid>
+
+                        <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto" ColumnSpacing="8">
+                            <Border BackgroundColor="#1B4A61"
+                                    StrokeThickness="0"
+                                    Padding="10,5">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="9" />
+                                </Border.StrokeShape>
+                                <HorizontalStackLayout Spacing="6">
+                                    <Image Source="ic_clock_white.png" HeightRequest="12" WidthRequest="12" />
+                                    <Label x:Name="PendingOrdersLabel"
+                                           Text="0 pending"
+                                           FontSize="11"
+                                           FontFamily="OpenSansSemibold"
+                                           TextColor="#D5E6EA" />
+                                </HorizontalStackLayout>
+                            </Border>
+
+                            <Border Grid.Column="1"
+                                    BackgroundColor="#1B4A61"
+                                    StrokeThickness="0"
+                                    Padding="10,5">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="9" />
+                                </Border.StrokeShape>
+                                <HorizontalStackLayout Spacing="6">
+                                    <Image Source="ic_check_white.png" HeightRequest="12" WidthRequest="12" />
+                                    <Label x:Name="CompletedOrdersLabel"
+                                           Text="0 completed"
+                                           FontSize="11"
+                                           FontFamily="OpenSansSemibold"
+                                           TextColor="#D5E6EA" />
+                                </HorizontalStackLayout>
+                            </Border>
+                        </Grid>
                     </Grid>
+                </Border>
 
-                    <Label
-                        x:Name="TotalRevenueLabel"
-                        Text="₱0.00"
-                        FontSize="34"
-                        FontAttributes="Bold"
-                        TextColor="White" />
+                <!-- Secondary numbers -->
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
 
-                    <Label
-                        Text="Revenue from completed orders"
-                        FontSize="12"
-                        TextColor="#B8D8E5" />
-                </VerticalStackLayout>
-            </Border>
-
-            <!-- ORDER SUMMARY -->
-            <VerticalStackLayout Spacing="12">
-                <Label
-                    Text="Order Overview"
-                    FontSize="18"
-                    FontAttributes="Bold"
-                    TextColor="#073B5C" />
-
-                <Grid
-                    ColumnDefinitions="*,*"
-                    RowDefinitions="Auto,Auto"
-                    ColumnSpacing="12"
-                    RowSpacing="12">
-
-                    <Border
-                        Grid.Row="0"
-                        Grid.Column="0"
-                        BackgroundColor="White"
-                        Stroke="#E2EDF0"
-                        StrokeShape="RoundRectangle 16"
-                        Padding="15">
-
-                        <VerticalStackLayout Spacing="8">
-                            <Label Text="📦 Total Orders"
-                                FontSize="12"
-                                TextColor="#526875" />
-
-                            <Label
-                                x:Name="TotalOrdersLabel"
-                                Text="0"
-                                FontSize="27"
-                                FontAttributes="Bold"
-                                TextColor="#073B5C" />
+                    <Border Style="{StaticResource Card}" Padding="16,15">
+                        <VerticalStackLayout Spacing="10">
+                            <Image Source="ic_orders_teal.png" HeightRequest="17" WidthRequest="17"
+                                   HorizontalOptions="Start" />
+                            <VerticalStackLayout Spacing="1">
+                                <Label x:Name="TotalOrdersLabel"
+                                       Text="0"
+                                       Style="{StaticResource StatValue}" />
+                                <Label Text="Orders in total" Style="{StaticResource Caption}" />
+                            </VerticalStackLayout>
                         </VerticalStackLayout>
                     </Border>
 
-                    <Border
-                        Grid.Row="0"
-                        Grid.Column="1"
-                        BackgroundColor="White"
-                        Stroke="#E2EDF0"
-                        StrokeShape="RoundRectangle 16"
-                        Padding="15">
-
-                        <VerticalStackLayout Spacing="8">
-                            <Label Text="✓ Completed"
-                                FontSize="12"
-                                TextColor="#526875" />
-
-                            <Label
-                                x:Name="CompletedOrdersLabel"
-                                Text="0"
-                                FontSize="27"
-                                FontAttributes="Bold"
-                                TextColor="#087E8B" />
-                        </VerticalStackLayout>
-                    </Border>
-
-                    <Border
-                        Grid.Row="1"
-                        Grid.Column="0"
-                        BackgroundColor="White"
-                        Stroke="#E2EDF0"
-                        StrokeShape="RoundRectangle 16"
-                        Padding="15">
-
-                        <VerticalStackLayout Spacing="8">
-                            <Label Text="◷ Pending"
-                                FontSize="12"
-                                TextColor="#526875" />
-
-                            <Label
-                                x:Name="PendingOrdersLabel"
-                                Text="0"
-                                FontSize="27"
-                                FontAttributes="Bold"
-                                TextColor="#D69A32" />
-                        </VerticalStackLayout>
-                    </Border>
-
-                    <Border
-                        Grid.Row="1"
-                        Grid.Column="1"
-                        BackgroundColor="White"
-                        Stroke="#E2EDF0"
-                        StrokeShape="RoundRectangle 16"
-                        Padding="15">
-
-                        <VerticalStackLayout Spacing="8">
-                            <Label Text="🐟 Products"
-                                FontSize="12"
-                                TextColor="#526875" />
-
-                            <Label
-                                x:Name="TotalProductsLabel"
-                                Text="0"
-                                FontSize="27"
-                                FontAttributes="Bold"
-                                TextColor="#073B5C" />
+                    <Border Grid.Column="1" Style="{StaticResource Card}" Padding="16,15">
+                        <VerticalStackLayout Spacing="10">
+                            <Image Source="ic_package_teal.png" HeightRequest="17" WidthRequest="17"
+                                   HorizontalOptions="Start" />
+                            <VerticalStackLayout Spacing="1">
+                                <Label x:Name="TotalProductsLabel"
+                                       Text="0"
+                                       Style="{StaticResource StatValue}" />
+                                <Label Text="Products listed" Style="{StaticResource Caption}" />
+                            </VerticalStackLayout>
                         </VerticalStackLayout>
                     </Border>
                 </Grid>
-            </VerticalStackLayout>
 
-            <!-- INVENTORY -->
-            <Border
-                BackgroundColor="White"
-                Stroke="#E2EDF0"
-                StrokeShape="RoundRectangle 16"
-                Padding="18">
+                <!-- Stock -->
+                <Border Style="{StaticResource Card}" Padding="16,15">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
 
-                <VerticalStackLayout Spacing="10">
-                    <Label
-                        Text="Inventory Overview"
-                        FontSize="17"
-                        FontAttributes="Bold"
-                        TextColor="#073B5C" />
+                        <Border BackgroundColor="{StaticResource AccentSoft}"
+                                StrokeThickness="0"
+                                HeightRequest="36" WidthRequest="36"
+                                VerticalOptions="Center">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="12" />
+                            </Border.StrokeShape>
+                            <Image Source="ic_fish_teal.png"
+                                   HeightRequest="18" WidthRequest="18" />
+                        </Border>
 
-                    <Grid ColumnDefinitions="*,Auto">
-                        <Label
-                            Text="Available Stock"
-                            FontSize="13"
-                            TextColor="#526875" />
+                        <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                            <Label Text="Available stock" Style="{StaticResource BodyStrong}" />
+                            <Label Text="Total kilos across your live listings"
+                                   Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
 
-                        <Label
-                            x:Name="AvailableStockLabel"
-                            Grid.Column="1"
-                            Text="0 kg"
-                            FontSize="17"
-                            FontAttributes="Bold"
-                            TextColor="#087E8B" />
+                        <Label x:Name="AvailableStockLabel"
+                               Grid.Column="2"
+                               Text="0 kg"
+                               FontSize="18"
+                               CharacterSpacing="-0.3"
+                               FontFamily="OpenSansSemibold"
+                               TextColor="{StaticResource Ink}"
+                               VerticalOptions="Center" />
                     </Grid>
-                </VerticalStackLayout>
-            </Border>
+                </Border>
 
-            <!-- SEVEN DAY SALES -->
-            <Border
-                BackgroundColor="White"
-                Stroke="#E2EDF0"
-                StrokeShape="RoundRectangle 16"
-                Padding="18">
+                <!-- Daily sales -->
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="14">
 
-                <VerticalStackLayout Spacing="15">
-                    <VerticalStackLayout Spacing="3">
-                        <Label
-                            Text="Sales Performance"
-                            FontSize="17"
-                            FontAttributes="Bold"
-                            TextColor="#073B5C" />
+                        <Grid ColumnDefinitions="*,Auto">
+                            <VerticalStackLayout Spacing="1">
+                                <Label Text="Daily sales" Style="{StaticResource SectionTitle}" />
+                                <Label Text="Kilograms sold per day"
+                                       Style="{StaticResource Caption}" />
+                            </VerticalStackLayout>
 
-                        <Label
-                            Text="Revenue over the last 7 days"
-                            FontSize="12"
-                            TextColor="#91A4AE" />
+                            <Label Grid.Column="1"
+                                   Text="RECENT"
+                                   Style="{StaticResource MicroLabel}"
+                                   VerticalOptions="Center" />
+                        </Grid>
+
+                        <ActivityIndicator x:Name="ChartLoadingIndicator"
+                                           IsRunning="False"
+                                           IsVisible="False"
+                                           Color="{StaticResource Accent}" />
+
+                        <VerticalStackLayout x:Name="DailySalesChart" Spacing="12">
+                            <Label Text="Sales data will appear here."
+                                   FontSize="13"
+                                   TextColor="{StaticResource InkMuted}" />
+                        </VerticalStackLayout>
                     </VerticalStackLayout>
+                </Border>
 
-                    <ActivityIndicator
-                        x:Name="ChartLoadingIndicator"
-                        IsRunning="False"
-                        IsVisible="False"
-                        Color="#087E8B" />
+                <!-- Best sellers -->
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="14">
 
-                    <VerticalStackLayout
-                        x:Name="DailySalesChart"
-                        Spacing="12">
+                        <VerticalStackLayout Spacing="1">
+                            <Label Text="Best sellers" Style="{StaticResource SectionTitle}" />
+                            <Label Text="What buyers keep coming back for"
+                                   Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
 
-                        <Label
-                            Text="Sales data will appear here."
-                            FontSize="13"
-                            TextColor="#91A4AE"
-                            HorizontalTextAlignment="Center" />
+                        <VerticalStackLayout x:Name="BestSellingList" Spacing="12">
+                            <Label Text="No sales data available yet."
+                                   FontSize="13"
+                                   TextColor="{StaticResource InkMuted}" />
+                        </VerticalStackLayout>
                     </VerticalStackLayout>
-                </VerticalStackLayout>
-            </Border>
+                </Border>
 
-            <!-- BEST SELLING PRODUCTS -->
-            <Border
-                BackgroundColor="White"
-                Stroke="#E2EDF0"
-                StrokeShape="RoundRectangle 16"
-                Padding="18">
+            </VerticalStackLayout>
+        </ScrollView>
 
-                <VerticalStackLayout Spacing="15">
-                    <VerticalStackLayout Spacing="3">
-                        <Label
-                            Text="Best-Selling Seafood"
-                            FontSize="17"
-                            FontAttributes="Bold"
-                            TextColor="#073B5C" />
-
-                        <Label
-                            Text="Your top 5 products by kilograms sold"
-                            FontSize="12"
-                            TextColor="#91A4AE" />
-                    </VerticalStackLayout>
-
-                    <VerticalStackLayout
-                        x:Name="BestSellingList"
-                        Spacing="12">
-
-                        <Label
-                            Text="No sales data available yet."
-                            FontSize="13"
-                            TextColor="#91A4AE"
-                            HorizontalTextAlignment="Center" />
-                    </VerticalStackLayout>
-                </VerticalStackLayout>
-            </Border>
-
-            <!-- FOOTER -->
-            <Label
-                Text="FishGo Seller Analytics"
-                FontSize="11"
-                TextColor="#91A4AE"
-                HorizontalTextAlignment="Center"
-                Margin="0,5,0,15" />
-
-        </VerticalStackLayout>
-    </ScrollView>
-    <ContentView x:Name="BottomNavigationHost" Grid.Row="1" />
+        <ContentView x:Name="BottomNavigationHost" Grid.Row="1" />
     </Grid>
 </ContentPage>

@@ -1,86 +1,112 @@
-using Microsoft.Maui.Controls;
+using Microsoft.Maui.Controls.Shapes;
+using MobileApp.Controls;
 
 namespace MobileApp.Pages.Seller;
 
-/// <summary>Shared navigation bar used by every Seller section.</summary>
+/// <summary>
+/// Shared tab bar for every Seller section.
+///
+/// Deliberately quiet: a white bar, one hairline, real SVG icons and a small
+/// teal rule marking the active tab. The previous version drew the tabs with
+/// text glyphs (⌂ 🐟 ▤ ●) which rendered inconsistently across devices.
+/// </summary>
 public sealed class SellerBottomNavigation : ContentView
 {
-    private readonly Grid navigationGrid;
-    private string sellerId = string.Empty;
     private readonly string activeTab;
 
-    public string SellerId
-    {
-        get => sellerId;
-        set => sellerId = value ?? string.Empty;
-    }
+    public string SellerId { get; set; } = string.Empty;
 
     public SellerBottomNavigation(string activeTab)
     {
-        this.activeTab = activeTab;
+        this.activeTab = activeTab ?? "Home";
 
-        navigationGrid = new Grid
+        var grid = new Grid
         {
+            ColumnSpacing = 0,
+            Padding = new Thickness(10, 0, 10, 8),
             ColumnDefinitions =
             {
                 new ColumnDefinition(GridLength.Star),
                 new ColumnDefinition(GridLength.Star),
                 new ColumnDefinition(GridLength.Star),
                 new ColumnDefinition(GridLength.Star)
-            },
-            Padding = new Thickness(8, 8),
-            BackgroundColor = Application.Current?.Resources.TryGetValue("CardBackground", out var bg) == true
-                ? (Color)bg : Colors.White
+            }
         };
 
-        AddItem("⌂", "Home", 0, "Home");
-        AddItem("🐟", "Products", 1, "Products");
-        AddItem("▤", "Orders", 2, "Orders");
-        AddItem("●", "Profile", 3, "Profile");
+        grid.Add(BuildTab(AppIcons.Home, "Home", 0), 0, 0);
+        grid.Add(BuildTab(AppIcons.Fish, "Products", 1), 1, 0);
+        grid.Add(BuildTab(AppIcons.Orders, "Orders", 2), 2, 0);
+        grid.Add(BuildTab(AppIcons.User, "Profile", 3), 3, 0);
+
+        var hairline = new BoxView
+        {
+            HeightRequest = 1,
+            Color = Theme.Line,
+            HorizontalOptions = LayoutOptions.Fill,
+            VerticalOptions = LayoutOptions.Start
+        };
+
+        var root = new Grid { RowDefinitions = { new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Auto) } };
+        root.Add(hairline, 0, 0);
+        root.Add(grid, 0, 1);
 
         Content = new Border
         {
             StrokeThickness = 0,
-            BackgroundColor = navigationGrid.BackgroundColor,
-            Content = navigationGrid
+            Stroke = Colors.Transparent,
+            BackgroundColor = Theme.Surface,
+            Padding = new Thickness(0),
+            Content = root
         };
     }
 
-    private void AddItem(string icon, string title, int column, string tab)
+    private View BuildTab(string icon, string title, int column)
     {
-        bool selected = string.Equals(activeTab, tab, StringComparison.OrdinalIgnoreCase);
-        Color accent = GetColor("Secondary", Color.FromArgb("#087E8B"));
-        Color normal = GetColor("MutedText", Color.FromArgb("#91A4AE"));
+        bool selected = string.Equals(activeTab, title, StringComparison.OrdinalIgnoreCase);
 
-        var item = new VerticalStackLayout
+        var stack = new VerticalStackLayout
         {
+            Spacing = 5,
+            Padding = new Thickness(0, 9, 0, 0),
             HorizontalOptions = LayoutOptions.Fill,
-            VerticalOptions = LayoutOptions.Center,
-            Spacing = 2,
-            Padding = new Thickness(2, 1)
+            VerticalOptions = LayoutOptions.Center
         };
 
-        item.Children.Add(new Label
+        // Active marker: a short rule sitting just under the hairline.
+        stack.Children.Add(new BoxView
         {
-            Text = icon,
-            FontSize = 22,
-            HorizontalTextAlignment = TextAlignment.Center,
-            TextColor = selected ? accent : normal
+            HeightRequest = 2,
+            WidthRequest = 20,
+            CornerRadius = 1,
+            Color = selected ? Theme.Accent : Colors.Transparent,
+            HorizontalOptions = LayoutOptions.Center,
+            Margin = new Thickness(0, -9, 0, 4)
         });
 
-        item.Children.Add(new Label
+        stack.Children.Add(new Image
+        {
+            Source = AppIcons.Source(icon, selected ? AppIcons.Teal : AppIcons.Muted),
+            HeightRequest = 23,
+            WidthRequest = 23,
+            Aspect = Aspect.AspectFit,
+            HorizontalOptions = LayoutOptions.Center
+        });
+
+        stack.Children.Add(new Label
         {
             Text = title,
             FontSize = 11,
+            CharacterSpacing = 0.2,
+            FontFamily = selected ? "OpenSansSemibold" : "OpenSansRegular",
             HorizontalTextAlignment = TextAlignment.Center,
-            TextColor = selected ? accent : normal,
-            FontAttributes = selected ? FontAttributes.Bold : FontAttributes.None
+            TextColor = selected ? Theme.Accent : Theme.InkMuted
         });
 
         var tap = new TapGestureRecognizer();
-        tap.Tapped += async (_, _) => await NavigateAsync(tab);
-        item.GestureRecognizers.Add(tap);
-        navigationGrid.Add(item, column, 0);
+        tap.Tapped += async (_, _) => await NavigateAsync(title);
+        stack.GestureRecognizers.Add(tap);
+
+        return stack;
     }
 
     private async Task NavigateAsync(string tab)
@@ -88,7 +114,7 @@ public sealed class SellerBottomNavigation : ContentView
         if (string.IsNullOrWhiteSpace(SellerId))
         {
             await Shell.Current.CurrentPage.DisplayAlertAsync(
-                "Seller Information Missing", "Please log in again.", "OK");
+                "Seller information missing", "Please sign in again.", "OK");
             return;
         }
 
@@ -105,12 +131,5 @@ public sealed class SellerBottomNavigation : ContentView
         {
             ["SellerId"] = SellerId
         });
-    }
-
-    private static Color GetColor(string key, Color fallback)
-    {
-        if (Application.Current?.Resources.TryGetValue(key, out var value) == true && value is Color color)
-            return color;
-        return fallback;
     }
 }

@@ -49,6 +49,12 @@ public partial class SellerDashboardPage : ContentPage, IQueryAttributable
         });
     }
 
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        await LoadStoreOverviewAsync();
+    }
+
     // ==========================================
     // LOAD STORE OVERVIEW FROM API
     // ==========================================
