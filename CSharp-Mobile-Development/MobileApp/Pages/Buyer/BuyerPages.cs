@@ -2,6 +2,7 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.Maui.Controls.Shapes;
+using Microsoft.Maui.Dispatching;
 using MobileApp.Controls;
 
 namespace MobileApp.Pages.Buyer;
@@ -1756,6 +1757,13 @@ public class BuyerOrdersPage : ContentPage
     private readonly VerticalStackLayout list;
     private readonly ActivityIndicator spinner;
     private readonly VerticalStackLayout emptyState;
+    private readonly RefreshView refresh;
+
+    // Status text of the last successful load. Polling compares against it so
+    // the list is only rebuilt when the seller actually changed something.
+    private string lastSnapshot = string.Empty;
+
+    private IDispatcherTimer? pollTimer;
 
     public BuyerOrdersPage()
     {
@@ -1816,6 +1824,13 @@ public class BuyerOrdersPage : ContentPage
             }
         };
 
+        refresh = new RefreshView
+        {
+            Content = scroll,
+            RefreshColor = Theme.Accent
+        };
+        refresh.Refreshing += OnPullToRefresh;
+
         var root = new Grid
         {
             RowDefinitions =
@@ -1827,7 +1842,7 @@ public class BuyerOrdersPage : ContentPage
         };
 
         root.Add(BuyerChrome.TopBar("Your orders", showBack: false), 0, 0);
-        root.Add(scroll, 0, 1);
+        root.Add(refresh, 0, 1);
         root.Add(BuyerChrome.BottomBar("BuyerOrdersPage"), 0, 2);
 
         Content = root;
@@ -1837,14 +1852,42 @@ public class BuyerOrdersPage : ContentPage
     {
         base.OnAppearing();
         await LoadAsync();
+        StartPolling();
     }
 
-    private async Task LoadAsync()
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+        pollTimer?.Stop();
+    }
+
+    private void StartPolling()
+    {
+        if (pollTimer == null)
+        {
+            pollTimer = Dispatcher.CreateTimer();
+            pollTimer.Interval = TimeSpan.FromSeconds(10);
+            pollTimer.Tick += async (_, _) => await LoadAsync(silent: true);
+        }
+
+        pollTimer.Start();
+    }
+
+    private async void OnPullToRefresh(object? sender, EventArgs e)
+    {
+        await LoadAsync();
+        refresh.IsRefreshing = false;
+    }
+
+    private async Task LoadAsync(bool silent = false)
     {
         try
         {
-            spinner.IsVisible = true;
-            spinner.IsRunning = true;
+            if (!silent)
+            {
+                spinner.IsVisible = true;
+                spinner.IsRunning = true;
+            }
 
             if (string.IsNullOrWhiteSpace(BuyerSession.BuyerId))
             {
@@ -1857,6 +1900,16 @@ public class BuyerOrdersPage : ContentPage
                 .GetFromJsonAsync<List<BuyerOrder>>($"api/buyers/{BuyerSession.BuyerId}/orders")
                 ?? new List<BuyerOrder>();
 
+            string snapshot = string.Join(
+                "|", orders.Select(o => $"{o.Id}:{o.Status}"));
+
+            if (silent && snapshot == lastSnapshot)
+            {
+                return;
+            }
+
+            lastSnapshot = snapshot;
+
             list.Children.Clear();
 
             foreach (var order in orders)
@@ -1865,6 +1918,10 @@ public class BuyerOrdersPage : ContentPage
             }
 
             emptyState.IsVisible = orders.Count == 0;
+        }
+        catch (Exception) when (silent)
+        {
+            // A background poll must not replace a good list with an error card.
         }
         catch (HttpRequestException)
         {

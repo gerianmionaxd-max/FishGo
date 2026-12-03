@@ -215,3 +215,44 @@ flags anything listed in the last 48 h with a `NEW` pill).
 
 Buyer-side pages added: `Pages/Buyer/BuyerProfileDetailsPage.cs`, registered as a
 Shell route next to the other buyer pages.
+
+---
+
+## 8. Seller dashboard polish + order lifecycle
+
+### Dashboard
+
+- The greeting reads **"Welcome, {first name}"** and the hero shows the real store
+  name. Both come from `GET /api/sellers/{id}/profile`, not only from the query
+  dictionary that login passes in — so they survive a refresh, a deep link, or a
+  profile edit on another page (the query values are still used as an immediate
+  fallback so the header never flashes a placeholder).
+- The four overview tiles put the **number first and the icon on the right**
+  (`Grid ColumnDefinitions="*,Auto"`, icon spans both rows), instead of the icon
+  floating in the middle above the figure.
+- Removed the decorative **"Store active"** pill, its hint line and the **LIVE**
+  chip next to "Store overview". A green dot that never changes state was noise.
+
+### Orders: a seller can finally accept or reject one
+
+`Pending` used to hide the entire actions card, so a new order offered no button
+at all — it could only sit there. The card now shows for `Pending` with:
+
+- **Confirm order** → `PUT /api/orders/{id}/status { status: "Confirmed" }`
+- **Decline** → `… { status: "Rejected" }` (confirmed first, since it is final)
+
+Each transition then continues the existing chain: Confirmed → *Start preparing*
+→ Preparing → completion photo/message → *Ready for delivery* → *Mark as
+completed*. The status pill on the same screen re-renders from the server value
+after every update.
+
+`SellerOrderPage` now reloads in `OnAppearing`, so returning from the details
+screen shows the new status in the list without tapping a filter.
+
+### The buyer sees it
+
+`BuyerOrdersPage` reloads on appearing, gains **pull-to-refresh**, and polls the
+order list every 10 seconds while the tab is visible (stopped in
+`OnDisappearing`). Polling compares an id+status snapshot and only rebuilds the
+list when something actually changed, and a failed background poll never
+replaces a good list with an error card.

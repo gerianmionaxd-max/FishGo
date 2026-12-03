@@ -21,7 +21,7 @@
                                Style="{StaticResource MicroLabel}" />
 
                         <Label x:Name="SellerNameLabel"
-                               Text="Seller"
+                               Text="Welcome"
                                Style="{StaticResource Display}" />
                     </VerticalStackLayout>
 
@@ -47,7 +47,7 @@
                      ============================================================ -->
                 <Border Style="{StaticResource HeroCard}" Padding="20,18">
 
-                    <Grid RowDefinitions="Auto,Auto" RowSpacing="18">
+                    <Grid RowDefinitions="Auto">
 
                         <Grid ColumnDefinitions="*,Auto">
 
@@ -88,33 +88,6 @@
                             </Border>
                         </Grid>
 
-                        <Grid Grid.Row="1" ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                            <Border BackgroundColor="#1B4A61"
-                                    StrokeThickness="0"
-                                    Padding="10,5"
-                                    VerticalOptions="Center">
-                                <Border.StrokeShape>
-                                    <RoundRectangle CornerRadius="9" />
-                                </Border.StrokeShape>
-
-                                <HorizontalStackLayout Spacing="6">
-                                    <BoxView HeightRequest="6" WidthRequest="6"
-                                             CornerRadius="3"
-                                             Color="#4FD1A5"
-                                             VerticalOptions="Center" />
-                                    <Label Text="Store active"
-                                           FontSize="11"
-                                           FontFamily="OpenSansSemibold"
-                                           TextColor="#D5E6EA" />
-                                </HorizontalStackLayout>
-                            </Border>
-
-                            <Label Grid.Column="1"
-                                   Text="Pull the numbers below to see today's picture."
-                                   FontSize="11.5"
-                                   TextColor="#9FC3CD"
-                                   VerticalOptions="Center" />
-                        </Grid>
                     </Grid>
                 </Border>
 
@@ -123,108 +96,135 @@
                      ============================================================ -->
                 <VerticalStackLayout Spacing="10">
 
-                    <Grid ColumnDefinitions="*,Auto">
-                        <Label Text="Store overview"
-                               Style="{StaticResource SectionTitle}" />
-                        <Label Grid.Column="1"
-                               Text="LIVE"
-                               Style="{StaticResource MicroLabel}"
-                               VerticalOptions="Center" />
-                    </Grid>
+                    <Label Text="Store overview"
+                           Style="{StaticResource SectionTitle}" />
 
                     <Grid ColumnDefinitions="*,*"
                           RowDefinitions="Auto,Auto"
                           ColumnSpacing="10"
                           RowSpacing="10">
 
-                        <!-- Products -->
                         <Border Style="{StaticResource Card}" Padding="16,15">
-                            <VerticalStackLayout Spacing="12">
-                                <Border Style="{StaticResource IconTileAccent}"
-                                        HeightRequest="34" WidthRequest="34">
+                            <Grid ColumnDefinitions="*,Auto"
+                                  RowDefinitions="Auto,Auto"
+                                  RowSpacing="1">
+
+                                <!-- numbers on the left, icon pinned right -->
+                                <Label x:Name="OverviewProductsLabel"
+                                       Text="0"
+                                       Style="{StaticResource StatValue}" />
+
+                                <Label Grid.Row="1"
+                                       Text="Products listed"
+                                       Style="{StaticResource Caption}" />
+
+                                <Border Grid.Column="1"
+                                        Grid.RowSpan="2"
+                                        Style="{StaticResource IconTileAccent}"
+                                        HeightRequest="34"
+                                        WidthRequest="34"
+                                        VerticalOptions="Start">
                                     <Border.StrokeShape>
                                         <RoundRectangle CornerRadius="11" />
                                     </Border.StrokeShape>
                                     <Image Source="ic_package_teal.png"
-                                           HeightRequest="17" WidthRequest="17" />
+                                           HeightRequest="17"
+                                           WidthRequest="17" />
                                 </Border>
-
-                                <VerticalStackLayout Spacing="1">
-                                    <Label x:Name="OverviewProductsLabel"
-                                           Text="0"
-                                           Style="{StaticResource StatValue}" />
-                                    <Label Text="Products listed"
-                                           Style="{StaticResource Caption}" />
-                                </VerticalStackLayout>
-                            </VerticalStackLayout>
+                            </Grid>
                         </Border>
 
-                        <!-- Orders -->
                         <Border Grid.Column="1" Style="{StaticResource Card}" Padding="16,15">
-                            <VerticalStackLayout Spacing="12">
-                                <Border Style="{StaticResource IconTile}" BackgroundColor="{StaticResource SandSoft}"
-                                        HeightRequest="34" WidthRequest="34">
+                            <Grid ColumnDefinitions="*,Auto"
+                                  RowDefinitions="Auto,Auto"
+                                  RowSpacing="1">
+
+                                <!-- numbers on the left, icon pinned right -->
+                                <Label x:Name="OverviewOrdersLabel"
+                                       Text="0"
+                                       Style="{StaticResource StatValue}" />
+
+                                <Label Grid.Row="1"
+                                       Text="Orders received"
+                                       Style="{StaticResource Caption}" />
+
+                                <Border Grid.Column="1"
+                                        Grid.RowSpan="2"
+                                        Style="{StaticResource IconTile}"
+                                        BackgroundColor="{StaticResource SandSoft}"
+                                        HeightRequest="34"
+                                        WidthRequest="34"
+                                        VerticalOptions="Start">
                                     <Border.StrokeShape>
                                         <RoundRectangle CornerRadius="11" />
                                     </Border.StrokeShape>
                                     <Image Source="ic_orders.png"
-                                           HeightRequest="17" WidthRequest="17" />
+                                           HeightRequest="17"
+                                           WidthRequest="17" />
                                 </Border>
-
-                                <VerticalStackLayout Spacing="1">
-                                    <Label x:Name="OverviewOrdersLabel"
-                                           Text="0"
-                                           Style="{StaticResource StatValue}" />
-                                    <Label Text="Orders received"
-                                           Style="{StaticResource Caption}" />
-                                </VerticalStackLayout>
-                            </VerticalStackLayout>
+                            </Grid>
                         </Border>
 
-                        <!-- Sales -->
                         <Border Grid.Row="1" Style="{StaticResource Card}" Padding="16,15">
-                            <VerticalStackLayout Spacing="12">
-                                <Border Style="{StaticResource IconTile}"
-                                        HeightRequest="34" WidthRequest="34">
+                            <Grid ColumnDefinitions="*,Auto"
+                                  RowDefinitions="Auto,Auto"
+                                  RowSpacing="1">
+
+                                <!-- numbers on the left, icon pinned right -->
+                                <Label x:Name="OverviewSalesLabel"
+                                       Text="₱0.00"
+                                       Style="{StaticResource StatValue}"
+                                       FontSize="22" />
+
+                                <Label Grid.Row="1"
+                                       Text="Total sales"
+                                       Style="{StaticResource Caption}" />
+
+                                <Border Grid.Column="1"
+                                        Grid.RowSpan="2"
+                                        Style="{StaticResource IconTile}"
+                                        HeightRequest="34"
+                                        WidthRequest="34"
+                                        VerticalOptions="Start">
                                     <Border.StrokeShape>
                                         <RoundRectangle CornerRadius="11" />
                                     </Border.StrokeShape>
                                     <Image Source="ic_wallet_teal.png"
-                                           HeightRequest="17" WidthRequest="17" />
+                                           HeightRequest="17"
+                                           WidthRequest="17" />
                                 </Border>
-
-                                <VerticalStackLayout Spacing="1">
-                                    <Label x:Name="OverviewSalesLabel"
-                                           Text="₱0.00"
-                                           Style="{StaticResource StatValue}"
-                                           FontSize="22" />
-                                    <Label Text="Total sales"
-                                           Style="{StaticResource Caption}" />
-                                </VerticalStackLayout>
-                            </VerticalStackLayout>
+                            </Grid>
                         </Border>
 
-                        <!-- Stock -->
                         <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}" Padding="16,15">
-                            <VerticalStackLayout Spacing="12">
-                                <Border Style="{StaticResource IconTile}"
-                                        HeightRequest="34" WidthRequest="34">
+                            <Grid ColumnDefinitions="*,Auto"
+                                  RowDefinitions="Auto,Auto"
+                                  RowSpacing="1">
+
+                                <!-- numbers on the left, icon pinned right -->
+                                <Label x:Name="OverviewStockLabel"
+                                       Text="0 kg"
+                                       Style="{StaticResource StatValue}"
+                                       FontSize="22" />
+
+                                <Label Grid.Row="1"
+                                       Text="Available stock"
+                                       Style="{StaticResource Caption}" />
+
+                                <Border Grid.Column="1"
+                                        Grid.RowSpan="2"
+                                        Style="{StaticResource IconTile}"
+                                        HeightRequest="34"
+                                        WidthRequest="34"
+                                        VerticalOptions="Start">
                                     <Border.StrokeShape>
                                         <RoundRectangle CornerRadius="11" />
                                     </Border.StrokeShape>
                                     <Image Source="ic_fish_teal.png"
-                                           HeightRequest="17" WidthRequest="17" />
+                                           HeightRequest="17"
+                                           WidthRequest="17" />
                                 </Border>
-
-                                <VerticalStackLayout Spacing="1">
-                                    <Label x:Name="OverviewStockLabel"
-                                           Text="0 kg"
-                                           Style="{StaticResource StatValue}"
-                                           FontSize="22" />
-                                    <Label Text="Available stock"
-                                           Style="{StaticResource Caption}" />
-                                </VerticalStackLayout>
-                            </VerticalStackLayout>
+                            </Grid>
                         </Border>
                     </Grid>
                 </VerticalStackLayout>

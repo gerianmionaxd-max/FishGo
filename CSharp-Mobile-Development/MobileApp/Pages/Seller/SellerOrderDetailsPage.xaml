@@ -115,6 +115,32 @@
                                FontSize="13"
                                TextColor="{StaticResource BodyText}" />
 
+                        <!-- PENDING: THE SELLER DECIDES -->
+                        <Grid x:Name="PendingDecisionLayout"
+                              ColumnDefinitions="*,*"
+                              ColumnSpacing="10"
+                              IsVisible="False">
+
+                            <Button x:Name="ConfirmOrderButton"
+                                    Text="Confirm order"
+                                    BackgroundColor="{StaticResource Primary}"
+                                    TextColor="White"
+                                    CornerRadius="10"
+                                    HeightRequest="48"
+                                    FontAttributes="Bold"
+                                    Clicked="OnConfirmOrderClicked" />
+
+                            <Button x:Name="DeclineOrderButton"
+                                    Grid.Column="1"
+                                    Text="Decline"
+                                    BackgroundColor="{StaticResource DangerSoft}"
+                                    TextColor="{StaticResource Danger}"
+                                    CornerRadius="10"
+                                    HeightRequest="48"
+                                    FontAttributes="Bold"
+                                    Clicked="OnDeclineOrderClicked" />
+                        </Grid>
+
                         <!-- CONFIRMED: START PREPARING -->
                         <Button x:Name="StartPreparingButton"
                                 Text="Start Preparing"
