@@ -75,4 +75,26 @@ dotnet build -t:Run -f net11.0-android -p:BaseIntermediateOutputPath=C:\gfobj\Mo
   compile error — re-run without `-t:Run`.
 - The emulator must be reachable on the API port after every reboot:
   `adb reverse tcp:5120 tcp:5120`.
+
+## App shows "Cannot reach the FishGo server"
+
+The API is usually fine when this appears — the app talks to `127.0.0.1:5120`
+*inside the emulator*, and that loopback only exists after `adb reverse`:
+
+```powershell
+adb devices                     # emulator-5554   device
+adb reverse --list              # expect tcp:5120 tcp:5120
+adb reverse tcp:5120 tcp:5120   # add it back after an emulator reboot
+```
+
+`adb reverse` is per emulator session: restarting the emulator (or a new AVD)
+drops it, while rebuilding the app keeps it. Verify the host side first:
+
+```powershell
+Invoke-RestMethod http://localhost:5120/health
+```
+
+If the tunnel is in place and the app still cannot connect, point the app at the
+emulator's host alias instead of loopback — `10.0.2.2:5120` in
+`BuyerSession.Api` / the seller pages' `HttpClient` — and rebuild.
 - `INSTALL_FAILED_*` on redeploy: `adb uninstall com.companyname.mobileapp`.
