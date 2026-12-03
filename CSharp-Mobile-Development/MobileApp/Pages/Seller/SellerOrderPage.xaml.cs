@@ -177,7 +177,8 @@ public partial class SellerOrderPage : ContentPage, IQueryAttributable
         var filteredOrders = currentFilter == "All"
             ? Orders.ToList()
             : Orders.Where(o =>
-                o.Status.Equals(
+                string.Equals(
+                    o.Status,
                     currentFilter,
                     StringComparison.OrdinalIgnoreCase))
                 .ToList();

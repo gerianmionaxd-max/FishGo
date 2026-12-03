@@ -310,3 +310,27 @@ Orders created before this feature carry `Pending`, which every screen treats as
 - App: `Pages/Buyer/BuyerPaymentPage.cs` (new, route `BuyerPaymentPage`),
   payment block on the buyer's order card, GCash fields on the seller profile,
   payment card + review buttons on the seller's order details.
+
+---
+
+## 10. Stock is reserved when an order is placed
+
+Before this, `StockKg` was only ever **read**: a shop listing 10 kg of tilapia let
+ten buyers order all of it, and the "Only 3 kg left" figure on the marketplace
+never moved. The kilos are now taken from the shelf inside `POST /api/orders`:
+
+```
+for each line: conditional $inc (IsAvailable && StockKg >= quantity)
+    success -> keep the kilos, hide the product when it reaches 0
+    failure -> release everything already reserved, return 409 "Insufficient stock"
+order insert fails -> release everything back
+seller declines     -> release everything back
+```
+
+The `$inc` runs as one atomic server-side update with the stock check in its
+filter, so two buyers checking out at the same moment cannot take the same kilo.
+Buyers therefore see live availability, and `IsAvailable` follows stock: empty
+products drop out of `/api/products` and reappear if a decline gives the kilos back.
+
+An unpaid GCash order holds its kilos until the seller declines it — the same
+behaviour as a real shop holding a reservation.

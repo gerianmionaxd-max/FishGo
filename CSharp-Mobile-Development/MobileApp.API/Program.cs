@@ -181,7 +181,7 @@ app.MapPost("/api/buyers/login", async (BuyerLoginRequest request, MongoDbContex
 {
     var email = request.Email?.Trim().ToLowerInvariant() ?? string.Empty;
     var buyer = await db.Buyers.Find(x => x.Email == email).FirstOrDefaultAsync();
-    if (buyer == null || !BCrypt.Net.BCrypt.Verify(request.Password ?? string.Empty, buyer.PasswordHash))
+    if (buyer == null || !VerifyPassword(request.Password, buyer.PasswordHash))
         return Results.Unauthorized();
     return Results.Ok(new { buyer.Id, buyer.FullName, buyer.Email, buyer.Phone, buyer.ProfileImageUrl });
 });
@@ -226,7 +226,7 @@ app.MapPost("/api/sellers/login", async (
     if (seller == null)
         return Results.Unauthorized();
 
-    bool passwordIsValid = BCrypt.Net.BCrypt.Verify(
+    bool passwordIsValid = VerifyPassword(
         request.Password,
         seller.PasswordHash);
 
@@ -757,6 +757,38 @@ app.MapPost("/api/orders", async (
         subtotal += itemSubtotal;
     }
 
+    // Stock was only ever read above, never taken, so the same kilos could be
+    // sold over and over. Reserve it now: the conditional $inc only succeeds while
+    // the kilos are still there, which makes two simultaneous checkouts safe.
+    var reservedItems = new List<OrderItem>();
+
+    foreach (var line in orderItems)
+    {
+        var reservation = await db.Products.UpdateOneAsync(
+            p => p.Id == line.ProductId &&
+                 p.SellerId == request.SellerId &&
+                 p.IsAvailable &&
+                 p.StockKg >= line.QuantityKg,
+            Builders<Product>.Update.Inc(p => p.StockKg, -line.QuantityKg));
+
+        if (reservation.ModifiedCount == 0)
+        {
+            await ReleaseStockAsync(db, reservedItems);
+
+            return Results.Conflict(new
+            {
+                message = $"Insufficient stock for {line.ProductName}."
+            });
+        }
+
+        reservedItems.Add(line);
+
+        // A product with nothing left should drop out of the marketplace.
+        await db.Products.UpdateOneAsync(
+            p => p.Id == line.ProductId && p.StockKg <= 0,
+            Builders<Product>.Update.Set(p => p.IsAvailable, false));
+    }
+
     var order = new Order
     {
         BuyerId = request.BuyerId,
@@ -776,7 +808,15 @@ app.MapPost("/api/orders", async (
         UpdatedAt = DateTime.UtcNow
     };
 
-    await db.Orders.InsertOneAsync(order);
+    try
+    {
+        await db.Orders.InsertOneAsync(order);
+    }
+    catch
+    {
+        await ReleaseStockAsync(db, reservedItems);
+        throw;
+    }
 
     return Results.Created(
         $"/api/orders/{order.Id}/{order.SellerId}",
@@ -887,6 +927,17 @@ app.MapPut("/api/orders/{id}/status", async (
         });
     }
 
+    // Only the next step is accepted, so an order cannot jump from Pending to
+    // Completed and skip preparation, the completion photo and the delivery.
+    var nextStatuses = new Dictionary<string, string[]>(
+        StringComparer.OrdinalIgnoreCase)
+    {
+        ["Pending"] = new[] { "Confirmed", "Rejected" },
+        ["Confirmed"] = new[] { "Preparing", "Rejected" },
+        ["Preparing"] = new[] { "ReadyForDelivery", "Rejected" },
+        ["ReadyForDelivery"] = new[] { "Completed", "Rejected" }
+    };
+
     var order = await db.Orders
         .Find(o => o.Id == id && o.SellerId == request.SellerId)
         .FirstOrDefaultAsync();
@@ -908,9 +959,19 @@ app.MapPut("/api/orders/{id}/status", async (
         });
     }
 
+    if (!nextStatuses.TryGetValue(order.Status ?? string.Empty, out var allowedNext) ||
+        !allowedNext.Contains(newStatus, StringComparer.OrdinalIgnoreCase))
+    {
+        return Results.BadRequest(new
+        {
+            message = $"An order that is {order.Status} cannot be moved to {newStatus}."
+        });
+    }
+
     // Cash on Delivery is settled at the door, so only e-wallet orders are held
     // back. Declining an unpaid order stays allowed.
-    bool isCash = order.PaymentMethod.Equals(
+    bool isCash = string.Equals(
+        order.PaymentMethod,
         "Cash on Delivery",
         StringComparison.OrdinalIgnoreCase);
 
@@ -940,6 +1001,12 @@ app.MapPut("/api/orders/{id}/status", async (
         Builders<Order>.Update
             .Set(o => o.Status, newStatus)
             .Set(o => o.UpdatedAt, DateTime.UtcNow));
+
+    // A declined order puts its kilos back on the shelf.
+    if (newStatus.Equals("Rejected", StringComparison.OrdinalIgnoreCase))
+    {
+        await ReleaseStockAsync(db, order.Items ?? new List<OrderItem>());
+    }
 
     return Results.Ok(new
     {
@@ -1134,6 +1201,49 @@ app.MapPaymentEndpoints();
 // ==========================================
 
 app.Run();
+
+
+// ==========================================
+// HELPERS
+// ==========================================
+
+// A stored hash can be empty or corrupt (accounts created before passwords were
+// hashed, or hand-edited documents). BCrypt.Verify throws on those instead of
+// returning false, which turned a wrong password into a 500 error.
+static bool VerifyPassword(string? password, string? passwordHash)
+{
+    if (string.IsNullOrWhiteSpace(password) ||
+        string.IsNullOrWhiteSpace(passwordHash))
+    {
+        return false;
+    }
+
+    try
+    {
+        return BCrypt.Net.BCrypt.Verify(password, passwordHash);
+    }
+    catch (Exception)
+    {
+        return false;
+    }
+}
+
+// Puts reserved kilos back on the shelf, e.g. when a checkout fails halfway or the
+// seller declines the order.
+static async Task ReleaseStockAsync(MongoDbContext db, List<OrderItem> items)
+{
+    foreach (OrderItem item in items)
+    {
+        await db.Products.UpdateOneAsync(
+            p => p.Id == item.ProductId,
+            Builders<Product>.Update.Inc(p => p.StockKg, item.QuantityKg));
+
+        // Stock is back, so a listing that was hidden for being empty reappears.
+        await db.Products.UpdateOneAsync(
+            p => p.Id == item.ProductId && p.StockKg > 0,
+            Builders<Product>.Update.Set(p => p.IsAvailable, true));
+    }
+}
 
 
 // ==========================================

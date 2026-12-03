@@ -140,3 +140,53 @@ Since this failure cost 30 seconds of confusing timeout, the API now:
   banner right after startup;
 - answers database-down requests with **503** and a readable JSON `message`
   (which the app displays) instead of a bare 500.
+
+## Hundreds of CS0102 / CS0111 / CS0229 errors, plus "Duplicate 'Activity' attribute"
+
+```
+error CS0102: The type 'SellerOrderPage' already contains a definition for 'currentFilter'
+error CS0111: Type 'SellerOrderPage' already defines a member called 'LoadOrdersAsync'
+error CS0229: Ambiguity between 'SellerOrderPage.BottomNavigationHost' and '...BottomNavigationHost'
+error CS0579: Duplicate 'Activity' attribute
+```
+
+**The same source files are being compiled twice.** Nothing is wrong with the code —
+MSBuild's default globs (`**/*.cs`, `**/*.xaml`) include everything under the project
+folder, so if a second copy of the repository sits *inside* the project tree, every
+class is declared twice and the compiler reports it once per member.
+
+The generated file names give the tell. One set of XAML source-gen files is named
+
+```
+Pages_Seller_SellerOrderPage.xaml.sg.cs                    <- the real file
+```
+
+and another
+
+```
+FishGo_CSharp-Mobile-Development_MobileApp_Pages_Seller_... <- a nested FishGo\... copy
+```
+
+The prefix is the relative path with separators replaced, so that second file lives at
+`FishGo\CSharp-Mobile-Development\MobileApp\Pages\Seller\SellerOrderPage.xaml` — inside
+the project.
+
+Find it:
+
+```powershell
+Get-ChildItem -Recurse -Filter SellerOrderPage.xaml | Select-Object FullName
+Get-ChildItem -Recurse -Filter MainActivity.cs       | Select-Object FullName
+```
+
+More than one hit per file confirms a nested extract (e.g. a zip unpacked into the
+folder that already contained the repo). Delete the extra copy, then:
+
+```powershell
+Remove-Item -Recurse -Force obj, bin
+dotnet build -t:Run -f net11.0-android
+```
+
+Also check that the shell is in the intended clone — the build must run from
+`C:\dev\FishGo\CSharp-Mobile-Development\MobileApp`, not from an archive in
+`Downloads`. Only one clone should be built at a time; an old copy in `Downloads`
+is useful for nothing but this class of confusion.
