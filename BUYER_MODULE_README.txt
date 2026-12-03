@@ -27,4 +27,9 @@ Second terminal from MobileApp folder:
 adb reverse tcp:5120 tcp:5120
 dotnet build -t:Run -f net11.0-android
 
+Build errors (aapt2 APT2098/APT2261, INSTALL_FAILED_*, exit code 9009):
+see docs/BUILD_TROUBLESHOOTING.md. APT2098/APT2261 on the MAUI Essentials
+fileprovider xml is an environment problem (protected folder / stale obj /
+too-deep build path), not a code problem.
+
 The environment used to prepare this archive did not have the .NET SDK, so no MAUI/API compile or emulator test was possible. Build and resolve any compiler diagnostics locally before replacing the original project. Keep a backup of the original project.
