@@ -46,6 +46,17 @@ public partial class SellerOrderPage : ContentPage, IQueryAttributable
         });
     }
 
+    // Reload whenever the page is shown again, so a status changed on the
+    // details page (confirm / decline / preparing / completed) is reflected in
+    // the list immediately instead of after a manual filter tap.
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+
+        if (!string.IsNullOrWhiteSpace(SellerId))
+            await LoadOrdersAsync();
+    }
+
     // LOAD SELLER ORDERS
     private async Task LoadOrdersAsync()
     {

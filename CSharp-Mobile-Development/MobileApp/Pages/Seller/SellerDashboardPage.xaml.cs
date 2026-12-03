@@ -37,14 +37,15 @@ public partial class SellerDashboardPage : ContentPage, IQueryAttributable
         }
 
         if (query.TryGetValue("FullName", out var fullName))
-            SellerNameLabel.Text = fullName?.ToString() ?? "Seller";
+            SellerNameLabel.Text = Greeting(fullName?.ToString());
 
-        if (query.TryGetValue("BusinessName", out var businessName))
-            BusinessNameLabel.Text =
-                businessName?.ToString() ?? "My Seafood Store";
+        if (query.TryGetValue("BusinessName", out var businessName) &&
+            !string.IsNullOrWhiteSpace(businessName?.ToString()))
+            BusinessNameLabel.Text = businessName!.ToString()!;
 
         MainThread.BeginInvokeOnMainThread(async () =>
         {
+            await LoadSellerProfileAsync();
             await LoadStoreOverviewAsync();
         });
     }
@@ -52,7 +53,64 @@ public partial class SellerDashboardPage : ContentPage, IQueryAttributable
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        await LoadSellerProfileAsync();
         await LoadStoreOverviewAsync();
+    }
+
+    // ==========================================
+    // GREETING + STORE NAME FROM THE SERVER
+    //
+    // The query dictionary is only populated on the navigation that follows
+    // login, so the dashboard also reads its own profile: that keeps the
+    // greeting and the store name correct after a refresh, a deep link or a
+    // profile edit on another page.
+    // ==========================================
+
+    private static string Greeting(string? fullName)
+    {
+        if (string.IsNullOrWhiteSpace(fullName))
+            return "Welcome";
+
+        var parts = fullName.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+        string first = parts.Length == 0 ? fullName.Trim() : parts[0];
+
+        return $"Welcome, {first}";
+    }
+
+    private async Task LoadSellerProfileAsync()
+    {
+        if (string.IsNullOrWhiteSpace(SellerId))
+            return;
+
+        try
+        {
+            var response = await httpClient.GetAsync(
+                $"api/sellers/{SellerId}/profile");
+
+            if (!response.IsSuccessStatusCode)
+                return;
+
+            var profile = await response.Content
+                .ReadFromJsonAsync<SellerProfileResponse>();
+
+            if (profile == null)
+                return;
+
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                SellerNameLabel.Text = Greeting(profile.FullName);
+
+                if (!string.IsNullOrWhiteSpace(profile.BusinessName))
+                    BusinessNameLabel.Text = profile.BusinessName;
+            });
+        }
+        catch (Exception ex)
+        {
+            // The greeting keeps whatever the navigation passed in.
+            System.Diagnostics.Debug.WriteLine(
+                $"Seller profile error: {ex.Message}");
+        }
     }
 
     // ==========================================
@@ -225,6 +283,17 @@ private async void OnProfileClicked(
 // ==========================================
 // STORE OVERVIEW RESPONSE
 // ==========================================
+
+public class SellerProfileResponse
+{
+    public string? Id { get; set; }
+
+    public string? FullName { get; set; }
+
+    public string? BusinessName { get; set; }
+
+    public string? ProfileImageUrl { get; set; }
+}
 
 public class StoreOverviewResponse
 {

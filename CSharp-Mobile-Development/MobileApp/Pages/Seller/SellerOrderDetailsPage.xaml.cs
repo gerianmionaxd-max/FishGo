@@ -181,44 +181,57 @@ public partial class SellerOrderDetailsPage : ContentPage, IQueryAttributable
 
     // SHOW ACTIONS BASED ON ORDER STATUS
     private void UpdateOrderActions(string status)
-{
-    bool isConfirmed = status.Equals(
-        "Confirmed",
-        StringComparison.OrdinalIgnoreCase);
-
-    bool isPreparing = status.Equals(
-        "Preparing",
-        StringComparison.OrdinalIgnoreCase);
-
-    bool isReady = status.Equals(
-        "ReadyForDelivery",
-        StringComparison.OrdinalIgnoreCase);
-
-    OrderActionsCard.IsVisible =
-        isConfirmed || isPreparing || isReady;
-
-    StartPreparingButton.IsVisible = isConfirmed;
-
-    CompletionUploadLayout.IsVisible = isPreparing;
-
-    CompleteOrderButton.IsVisible = isReady;
-
-    if (isConfirmed)
     {
-        OrderActionDescription.Text =
-            "The order is confirmed. Start preparing the seafood when ready.";
+        // Pending used to hide the whole card, which left the seller with no way
+        // to accept or reject an order at all.
+        bool isPending = status.Equals(
+            "Pending",
+            StringComparison.OrdinalIgnoreCase);
+
+        bool isConfirmed = status.Equals(
+            "Confirmed",
+            StringComparison.OrdinalIgnoreCase);
+
+        bool isPreparing = status.Equals(
+            "Preparing",
+            StringComparison.OrdinalIgnoreCase);
+
+        bool isReady = status.Equals(
+            "ReadyForDelivery",
+            StringComparison.OrdinalIgnoreCase);
+
+        OrderActionsCard.IsVisible =
+            isPending || isConfirmed || isPreparing || isReady;
+
+        PendingDecisionLayout.IsVisible = isPending;
+
+        StartPreparingButton.IsVisible = isConfirmed;
+
+        CompletionUploadLayout.IsVisible = isPreparing;
+
+        CompleteOrderButton.IsVisible = isReady;
+
+        if (isPending)
+        {
+            OrderActionDescription.Text =
+                "A buyer is waiting. Confirm the order to start preparing, or decline it if you cannot fulfil it.";
+        }
+        else if (isConfirmed)
+        {
+            OrderActionDescription.Text =
+                "The order is confirmed. Start preparing the seafood when ready.";
+        }
+        else if (isPreparing)
+        {
+            OrderActionDescription.Text =
+                "Prepare, weigh, and pack the seafood. Submit a photo and message when it is ready for delivery.";
+        }
+        else if (isReady)
+        {
+            OrderActionDescription.Text =
+                "This order is ready for delivery. Mark it as completed after delivery.";
+        }
     }
-    else if (isPreparing)
-    {
-        OrderActionDescription.Text =
-            "Prepare, weigh, and pack the seafood. Submit a photo and message when it is ready for delivery.";
-    }
-    else if (isReady)
-    {
-        OrderActionDescription.Text =
-            "This order is ready for delivery. Mark it as completed after delivery.";
-    }
-}
 
     // UPDATE STATUS APPEARANCE
     private void UpdateStatusAppearance(string status)
@@ -239,6 +252,40 @@ public partial class SellerOrderDetailsPage : ContentPage, IQueryAttributable
 
         StatusLabel.TextColor =
             Color.FromArgb(colors.Item2);
+    }
+
+    // CONFIRM ORDER
+    private async void OnConfirmOrderClicked(
+        object? sender,
+        EventArgs e)
+    {
+        bool confirm = await DisplayAlertAsync(
+            "Confirm order",
+            "Accept this order and let the buyer know you are preparing it?",
+            "Confirm",
+            "Cancel");
+
+        if (!confirm)
+            return;
+
+        await UpdateOrderStatusAsync("Confirmed");
+    }
+
+    // DECLINE ORDER
+    private async void OnDeclineOrderClicked(
+        object? sender,
+        EventArgs e)
+    {
+        bool confirm = await DisplayAlertAsync(
+            "Decline order",
+            "Decline this order? The buyer will see it as rejected and it cannot be reopened.",
+            "Decline",
+            "Keep it");
+
+        if (!confirm)
+            return;
+
+        await UpdateOrderStatusAsync("Rejected");
     }
 
     // START PREPARING
@@ -550,6 +597,8 @@ public partial class SellerOrderDetailsPage : ContentPage, IQueryAttributable
         {
             isUpdating = true;
 
+            ConfirmOrderButton.IsEnabled = false;
+            DeclineOrderButton.IsEnabled = false;
             StartPreparingButton.IsEnabled = false;
             CompleteOrderButton.IsEnabled = false;
 
@@ -583,6 +632,12 @@ public partial class SellerOrderDetailsPage : ContentPage, IQueryAttributable
 
             string successMessage = newStatus switch
             {
+                "Confirmed" =>
+                    "The order is confirmed. The buyer can now see that you accepted it.",
+
+                "Rejected" =>
+                    "The order is declined. The buyer will see it as rejected.",
+
                 "Preparing" =>
                     "The order is now being prepared.",
 
@@ -625,6 +680,8 @@ public partial class SellerOrderDetailsPage : ContentPage, IQueryAttributable
         {
             isUpdating = false;
 
+            ConfirmOrderButton.IsEnabled = true;
+            DeclineOrderButton.IsEnabled = true;
             StartPreparingButton.IsEnabled = true;
             CompleteOrderButton.IsEnabled = true;
 
