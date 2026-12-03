@@ -347,9 +347,10 @@ public partial class AuthPage : ContentPage
         BuyerSession.Email = root.TryGetProperty("email", out var emailElement)
             ? emailElement.GetString() ?? email
             : email;
+        // Sign-in body carries the phone number the account was registered with.
         BuyerSession.Phone = root.TryGetProperty("phone", out var phoneElement)
-            ? phoneElement.GetString() ?? phone
-            : phone;
+            ? phoneElement.GetString() ?? string.Empty
+            : string.Empty;
         BuyerSession.ProfileImageUrl = root.TryGetProperty("profileImageUrl", out var photoElement)
             ? photoElement.GetString()
             : null;
