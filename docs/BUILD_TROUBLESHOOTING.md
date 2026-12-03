@@ -98,3 +98,45 @@ If the tunnel is in place and the app still cannot connect, point the app at the
 emulator's host alias instead of loopback — `10.0.2.2:5120` in
 `BuyerSession.Api` / the seller pages' `HttpClient` — and rebuild.
 - `INSTALL_FAILED_*` on redeploy: `adb uninstall com.companyname.mobileapp`.
+
+## API hangs ~30 s, then the app says "The server took too long to respond"
+
+```
+System.TimeoutException: A timeout occurred after 30000ms selecting a server ...
+MongoDB.Driver.MongoConnectionException:
+  Connection refused ... 'localhost:27017'
+```
+
+**MongoDB is not running.** The API process itself is healthy — it listens, then
+fails the moment a request touches the database, because the driver connects
+lazily. Nothing is wrong with the app.
+
+Start it, depending on how it was installed:
+
+```powershell
+Get-Service *mongo*                      # is there a service?
+Start-Service MongoDB                    # installed as a Windows service
+
+where.exe mongod                         # installed as a binary?
+mongod --dbpath C:\data\db               # run it in its own terminal
+
+docker run -d --name fishgo-mongo -p 27017:27017 mongo:7   # docker
+```
+
+Confirm from the host before touching the app:
+
+```powershell
+Invoke-RestMethod http://localhost:5120/health
+```
+
+`Healthy` means the API can reach Mongo. A MongoDB Atlas cluster works too — point
+`MongoDB__ConnectionString` at it before `dotnet run`.
+
+Since this failure cost 30 seconds of confusing timeout, the API now:
+
+- uses a **5 second** server-selection timeout, so it fails fast instead of
+  looking hung;
+- logs `MongoDB reachable at ...` or a loud `MongoDB is NOT reachable at ...`
+  banner right after startup;
+- answers database-down requests with **503** and a readable JSON `message`
+  (which the app displays) instead of a bare 500.

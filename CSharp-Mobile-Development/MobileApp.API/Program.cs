@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using MobileApp.API.Endpoints;
 using MobileApp.API.Data;
 using MobileApp.API.Models;
@@ -18,6 +19,77 @@ builder.Services.AddHealthChecks()
     .AddCheck<MongoDbHealthCheck>("mongodb");
 
 var app = builder.Build();
+
+// ==========================================
+// DATABASE AVAILABILITY
+//
+// The driver connects lazily, so a running API proves nothing about MongoDB.
+// Report the real state at startup, and answer "database is down" with a 503 and
+// a readable message instead of a 500 after a 30 second hang.
+// ==========================================
+
+app.Lifetime.ApplicationStarted.Register(() =>
+{
+    string connectionString =
+        app.Configuration["MongoDB:ConnectionString"] ?? "(not configured)";
+
+    _ = Task.Run(async () =>
+    {
+        try
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+
+            var context = app.Services.GetRequiredService<MongoDbContext>();
+
+            await context.Database.RunCommandAsync<BsonDocument>(
+                new BsonDocument("ping", 1),
+                cancellationToken: timeout.Token);
+
+            app.Logger.LogInformation(
+                "MongoDB reachable at {ConnectionString}.", connectionString);
+        }
+        catch (Exception ex)
+        {
+            app.Logger.LogError(
+                ex,
+                "MongoDB is NOT reachable at {ConnectionString}. " +
+                "Sign-in and every data request will fail until mongod is running " +
+                "(or MongoDB__ConnectionString points at a reachable server).",
+                connectionString);
+        }
+    });
+});
+
+app.Use(async (context, next) =>
+{
+    try
+    {
+        await next();
+    }
+    catch (Exception ex) when (
+        ex is TimeoutException ||
+        ex is MongoConnectionException ||
+        ex.InnerException is MongoConnectionException)
+    {
+        string connectionString =
+            context.RequestServices.GetRequiredService<IConfiguration>()
+                ["MongoDB:ConnectionString"] ?? "(not configured)";
+
+        app.Logger.LogError(ex, "Database unreachable while handling {Path}.",
+            context.Request.Path);
+
+        context.Response.Clear();
+        context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+        context.Response.ContentType = "application/json";
+
+        await context.Response.WriteAsJsonAsync(new
+        {
+            message =
+                $"FishGo cannot reach its database at {connectionString}. " +
+                "Start MongoDB (mongod / the MongoDB service) and try again."
+        });
+    }
+});
 
 // ==========================================
 // MIDDLEWARE
