@@ -366,19 +366,6 @@
                                TextColor="{StaticResource InkMuted}" />
                     </VerticalStackLayout>
 
-                    <BoxView Style="{StaticResource Hairline}" />
-
-                    <Label x:Name="ModeSwitchLink"
-                           Text="New to FishGo? Create an account"
-                           FontSize="13"
-                           FontFamily="OpenSansSemibold"
-                           HorizontalTextAlignment="Center"
-                           TextColor="{StaticResource Accent}">
-                        <Label.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnModeLinkTapped" />
-                        </Label.GestureRecognizers>
-                    </Label>
-
                 </VerticalStackLayout>
             </ScrollView>
         </Border>

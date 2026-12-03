@@ -40,8 +40,27 @@ public class BuyerHomePage : ContentPage
     private readonly Label emptyTitle;
     private readonly Label emptyBody;
 
+    private readonly VerticalStackLayout shopsRow =
+        new() { Spacing = 10, Padding = new Thickness(18, 0, 18, 0) };
+
+    private readonly Label shopFilterLabel = new()
+    {
+        Text = "All shops",
+        FontSize = 11.5,
+        FontFamily = "OpenSansSemibold",
+        TextColor = Theme.Accent,
+        IsVisible = false,
+        VerticalOptions = LayoutOptions.Center
+    };
+
+    private readonly VerticalStackLayout shopsSection;
+    private readonly List<BuyerProduct> loadedProducts = new();
+    private readonly List<Shop> shops = new();
+
     private readonly Dictionary<string, Border> chipBorders = new();
     private string selectedCategory = "All";
+    private string? selectedShopId;
+    private string selectedShopName = "";
     private int pendingRequest;
     private BuyerProduct? sheetProduct;
     private decimal sheetKg = 1;
@@ -99,6 +118,8 @@ public class BuyerHomePage : ContentPage
             chipBorders[category] = chip;
             chipsRow.Children.Add(chip);
         }
+
+        shopsSection = BuildShopsSection();
 
         spinner = new ActivityIndicator
         {
@@ -413,6 +434,175 @@ public class BuyerHomePage : ContentPage
         }
     }
 
+    // ---------- Shops carousel ----------
+
+    private VerticalStackLayout BuildShopsSection()
+    {
+        var headingRow = new Grid
+        {
+            ColumnDefinitions =
+            {
+                new ColumnDefinition(GridLength.Star),
+                new ColumnDefinition(GridLength.Auto)
+            },
+            Padding = new Thickness(18, 0, 18, 0)
+        };
+
+        headingRow.Add(new VerticalStackLayout
+        {
+            Spacing = 2,
+            Children =
+            {
+                BuyerChrome.Micro("SHOPS", Theme.Accent),
+                BuyerChrome.Heading("Fish stores online", 17)
+            }
+        }, 0, 0);
+
+        // Tapping the label clears an active shop filter.
+        var clearFilter = new TapGestureRecognizer();
+        clearFilter.Tapped += (_, _) =>
+        {
+            if (selectedShopId == null)
+            {
+                return;
+            }
+
+            selectedShopId = null;
+            selectedShopName = "";
+            RenderShops();
+            RenderProducts();
+        };
+        shopFilterLabel.GestureRecognizers.Add(clearFilter);
+
+        headingRow.Add(shopFilterLabel, 1, 0);
+
+        var carousel = new ScrollView
+        {
+            Orientation = ScrollOrientation.Horizontal,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Never,
+            Content = shopsRow
+        };
+
+        return new VerticalStackLayout
+        {
+            Spacing = 10,
+            Margin = new Thickness(0, 2, 0, 16),
+            Children = { headingRow, carousel }
+        };
+    }
+
+    private void RenderShops()
+    {
+        shopsRow.Children.Clear();
+
+        if (shops.Count == 0)
+        {
+            shopsSection.IsVisible = false;
+            return;
+        }
+
+        shopsSection.IsVisible = true;
+
+        foreach (var shop in shops)
+        {
+            shopsRow.Children.Add(BuildShopCard(shop));
+        }
+
+        bool filtered = selectedShopId != null;
+
+        // The hint only makes sense while there is something to filter between.
+        shopFilterLabel.IsVisible = filtered || shops.Count > 1;
+        shopFilterLabel.Text = filtered ? $"✕ {selectedShopName}" : "Tap to filter";
+        shopFilterLabel.TextColor = filtered ? Theme.Accent : Theme.InkMuted;
+    }
+
+    private View BuildShopCard(Shop shop)
+    {
+        bool selected = shop.Id != null && shop.Id == selectedShopId;
+
+        var avatar = new Border
+        {
+            BackgroundColor = Theme.AccentSoft,
+            StrokeThickness = 0,
+            HeightRequest = 38,
+            WidthRequest = 38,
+            StrokeShape = new RoundRectangle { CornerRadius = 19 },
+            Content = new Label
+            {
+                Text = shop.Initials,
+                FontSize = 13,
+                FontFamily = "OpenSansSemibold",
+                TextColor = Theme.Accent,
+                HorizontalTextAlignment = TextAlignment.Center,
+                VerticalTextAlignment = TextAlignment.Center
+            }
+        };
+
+        string? photo = BuyerSession.AbsoluteUrl(shop.ProfileImageUrl);
+
+        if (photo != null && Uri.TryCreate(photo, UriKind.Absolute, out var photoUri))
+        {
+            avatar.Content = new Image { Source = ImageSource.FromUri(photoUri), Aspect = Aspect.AspectFill };
+        }
+
+        int count = shop.ProductCount;
+
+        var card = new Border
+        {
+            WidthRequest = 150,
+            BackgroundColor = selected ? Theme.AccentSoft : Theme.Surface,
+            Stroke = selected ? Theme.Accent : Theme.Line,
+            StrokeThickness = 1,
+            Padding = new Thickness(12, 12, 12, 12),
+            StrokeShape = new RoundRectangle { CornerRadius = 16 },
+            Content = new VerticalStackLayout
+            {
+                Spacing = 6,
+                Children =
+                {
+                    avatar,
+                    new Label
+                    {
+                        Text = shop.BusinessName,
+                        FontSize = 13,
+                        FontFamily = "OpenSansSemibold",
+                        TextColor = Theme.Ink,
+                        MaxLines = 2,
+                        LineBreakMode = LineBreakMode.TailTruncation
+                    },
+                    new Label
+                    {
+                        Text = count == 1 ? "1 listing" : $"{count} listings",
+                        FontSize = 11,
+                        TextColor = Theme.InkMuted
+                    }
+                }
+            }
+        };
+
+        var tap = new TapGestureRecognizer();
+        tap.Tapped += (_, _) =>
+        {
+            // Tapping the selected store again clears the filter.
+            if (selected)
+            {
+                selectedShopId = null;
+                selectedShopName = "";
+            }
+            else
+            {
+                selectedShopId = shop.Id;
+                selectedShopName = shop.BusinessName;
+            }
+
+            RenderShops();
+            RenderProducts();
+        };
+        card.GestureRecognizers.Add(tap);
+
+        return card;
+    }
+
     // ---------- Body ----------
 
     private View BuildBody()
@@ -442,7 +632,7 @@ public class BuyerHomePage : ContentPage
         var body = new VerticalStackLayout
         {
             Spacing = 0,
-            Children = { header, spinner, results, emptyState }
+            Children = { shopsSection, header, spinner, results, emptyState }
         };
 
         var scroll = new ScrollView { Content = body };
@@ -494,20 +684,13 @@ public class BuyerHomePage : ContentPage
             var products = await BuyerSession.Api.GetFromJsonAsync<List<BuyerProduct>>(query)
                            ?? new List<BuyerProduct>();
 
-            results.Children.Clear();
+            loadedProducts.Clear();
+            loadedProducts.AddRange(products);
 
-            countLabel.Text = products.Count == 1
-                ? "1 item"
-                : $"{products.Count} items";
+            await LoadShopsAsync();
 
-            foreach (var product in products)
-            {
-                results.Children.Add(BuildProductCard(product));
-            }
-
-            emptyTitle.Text = "No catch matches that yet";
-            emptyBody.Text = "Try a different category, or clear your search to see everything landed today.";
-            emptyState.IsVisible = products.Count == 0;
+            RenderShops();
+            RenderProducts();
         }
         catch (HttpRequestException)
         {
@@ -532,11 +715,68 @@ public class BuyerHomePage : ContentPage
         }
     }
 
+    private async Task LoadShopsAsync()
+    {
+        try
+        {
+            var directory = await BuyerSession.Api.GetFromJsonAsync<List<Shop>>("api/shops")
+                            ?? new List<Shop>();
+
+            shops.Clear();
+            shops.AddRange(directory);
+
+            // Drop a filter that no longer exists in the directory.
+            if (selectedShopId != null && shops.All(x => x.Id != selectedShopId))
+            {
+                selectedShopId = null;
+                selectedShopName = "";
+            }
+        }
+        catch (Exception)
+        {
+            // The directory is an enhancement on top of the feed: never block the
+            // catch list because the shop list failed.
+            shops.Clear();
+            selectedShopId = null;
+            selectedShopName = "";
+        }
+    }
+
+    private void RenderProducts()
+    {
+        var visible = loadedProducts
+            .Where(p => selectedShopId == null || p.SellerId == selectedShopId)
+            .OrderByDescending(p => p.CreatedAt)
+            .ToList();
+
+        results.Children.Clear();
+
+        countLabel.Text = visible.Count == 1
+            ? "1 item"
+            : $"{visible.Count} items";
+
+        foreach (var product in visible)
+        {
+            results.Children.Add(BuildProductCard(product));
+        }
+
+        emptyTitle.Text = selectedShopId == null
+            ? "No catch matches that yet"
+            : $"Nothing from {selectedShopName} yet";
+
+        emptyBody.Text = selectedShopId == null
+            ? "Try a different category, or clear your search to see everything landed today."
+            : "This store has no listing that matches your search right now.";
+
+        emptyState.IsVisible = visible.Count == 0;
+    }
+
     private void ShowLoadError(string message)
     {
         results.Children.Clear();
         countLabel.Text = "";
 
+        shopsSection.IsVisible = false;
         emptyTitle.Text = "We couldn't load the catch";
         emptyBody.Text = message;
         emptyState.IsVisible = true;
@@ -589,6 +829,22 @@ public class BuyerHomePage : ContentPage
 
         bool lowStock = product.StockKg > 0 && product.StockKg < 5;
 
+        // Anything listed in the last 48 hours is flagged so fresh stock stands out
+        // now that the feed is ordered newest-first.
+        bool justListed = product.CreatedAt != default &&
+                          DateTime.UtcNow - product.CreatedAt.ToUniversalTime() < TimeSpan.FromHours(48);
+
+        var categoryRow = new HorizontalStackLayout
+        {
+            Spacing = 6,
+            Children = { BuyerChrome.Micro(product.Category, Theme.Accent) }
+        };
+
+        if (justListed)
+        {
+            categoryRow.Children.Add(BuyerChrome.Pill("NEW", Theme.Accent, Theme.AccentSoft, 9));
+        }
+
         var info = new VerticalStackLayout
         {
             Spacing = 4,
@@ -596,7 +852,7 @@ public class BuyerHomePage : ContentPage
             VerticalOptions = LayoutOptions.Center,
             Children =
             {
-                BuyerChrome.Micro(product.Category, Theme.Accent),
+                categoryRow,
                 name,
                 priceRow,
                 BuyerChrome.Pill(
@@ -1553,15 +1809,6 @@ public class BuyerOrdersPage : ContentPage
                 Spacing = 14,
                 Children =
                 {
-                    new VerticalStackLayout
-                    {
-                        Spacing = 2,
-                        Children =
-                        {
-                            BuyerChrome.Micro("YOUR ACTIVITY"),
-                            BuyerChrome.Heading("Order tracking", 21)
-                        }
-                    },
                     spinner,
                     list,
                     emptyState
@@ -1821,15 +2068,6 @@ public class BuyerFavoritesPage : ContentPage
                 Spacing = 14,
                 Children =
                 {
-                    new VerticalStackLayout
-                    {
-                        Spacing = 2,
-                        Children =
-                        {
-                            BuyerChrome.Micro("YOUR LIST"),
-                            BuyerChrome.Heading("Saved catch", 21)
-                        }
-                    },
                     list,
                     emptyState
                 }
@@ -1960,46 +2198,76 @@ public class BuyerFavoritesPage : ContentPage
 
 public class BuyerProfilePage : ContentPage
 {
+    private readonly Border avatarBorder;
+    private readonly Label avatarInitials;
+    private readonly Label nameLabel;
+    private readonly Label emailLabel;
+
     public BuyerProfilePage()
     {
         Title = "Profile";
         Shell.SetNavBarIsVisible(this, false);
         BackgroundColor = Theme.Canvas;
 
-        var avatar = new Border
+        avatarInitials = new Label
+        {
+            Text = BuyerSession.Initials,
+            FontSize = 22,
+            FontFamily = "OpenSansSemibold",
+            TextColor = Theme.Accent,
+            HorizontalTextAlignment = TextAlignment.Center,
+            VerticalTextAlignment = TextAlignment.Center
+        };
+
+        avatarBorder = new Border
         {
             BackgroundColor = Theme.AccentSoft,
             StrokeThickness = 0,
             HeightRequest = 64,
             WidthRequest = 64,
             StrokeShape = new RoundRectangle { CornerRadius = 32 },
-            Content = new Label
-            {
-                Text = BuyerSession.Initials,
-                FontSize = 22,
-                FontFamily = "OpenSansSemibold",
-                TextColor = Theme.Accent,
-                HorizontalTextAlignment = TextAlignment.Center,
-                VerticalTextAlignment = TextAlignment.Center
-            }
+            Content = avatarInitials
+        };
+
+        nameLabel = BuyerChrome.Heading(BuyerSession.FullName, 20);
+
+        emailLabel = new Label
+        {
+            Text = string.IsNullOrWhiteSpace(BuyerSession.Email) ? "FishGo buyer" : BuyerSession.Email,
+            FontSize = 12.5,
+            TextColor = Theme.InkMuted,
+            LineBreakMode = LineBreakMode.TailTruncation,
+            MaxLines = 1
         };
 
         var identity = new VerticalStackLayout
         {
             Spacing = 3,
             VerticalOptions = LayoutOptions.Center,
+            HorizontalOptions = LayoutOptions.Start,
             Children =
             {
-                BuyerChrome.Heading(BuyerSession.FullName, 20),
-                new Label
-                {
-                    Text = string.IsNullOrWhiteSpace(BuyerSession.Email) ? "FishGo buyer" : BuyerSession.Email,
-                    FontSize = 12.5,
-                    TextColor = Theme.InkMuted
-                },
+                nameLabel,
+                emailLabel,
                 BuyerChrome.Pill("BUYER ACCOUNT", Theme.Accent, Theme.AccentSoft, 10)
             }
         };
+
+        // The avatar and the text used to be added to the same auto-positioned cell,
+        // which painted the "G" and the hatch pattern on top of the name. Place each
+        // child in its own column instead.
+        var identityGrid = new Grid
+        {
+            ColumnDefinitions =
+            {
+                new ColumnDefinition(GridLength.Auto),
+                new ColumnDefinition(GridLength.Star)
+            },
+            ColumnSpacing = 14
+        };
+
+        identityGrid.Add(avatarBorder, 0, 0);
+        identityGrid.Add(identity, 1, 0);
 
         var card = new Border
         {
@@ -2008,17 +2276,15 @@ public class BuyerProfilePage : ContentPage
             StrokeThickness = 1,
             Padding = new Thickness(18),
             StrokeShape = new RoundRectangle { CornerRadius = 20 },
-            Content = new Grid
-            {
-                ColumnDefinitions =
-                {
-                    new ColumnDefinition(GridLength.Auto),
-                    new ColumnDefinition(GridLength.Star)
-                },
-                ColumnSpacing = 14,
-                Children = { avatar, identity }
-            }
+            Content = identityGrid
         };
+
+        // Whole card is the button into profile details / photo editing.
+        var openDetails = new TapGestureRecognizer();
+        openDetails.Tapped += async (_, _) => await Shell.Current.GoToAsync(nameof(BuyerProfileDetailsPage));
+        card.GestureRecognizers.Add(openDetails);
+
+        UpdateIdentity();
 
         var stats = new Grid
         {
@@ -2109,8 +2375,6 @@ public class BuyerProfilePage : ContentPage
                 Spacing = 14,
                 Children =
                 {
-                    BuyerChrome.Micro("ACCOUNT"),
-                    BuyerChrome.Heading("Your profile", 21),
                     card,
                     stats,
                     linksCard,
@@ -2135,6 +2399,37 @@ public class BuyerProfilePage : ContentPage
         root.Add(BuyerChrome.BottomBar("BuyerProfilePage"), 0, 2);
 
         Content = root;
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        UpdateIdentity();
+    }
+
+    private void UpdateIdentity()
+    {
+        nameLabel.Text = BuyerSession.FullName;
+        emailLabel.Text = string.IsNullOrWhiteSpace(BuyerSession.Email)
+            ? "FishGo buyer"
+            : BuyerSession.Email;
+
+        avatarInitials.Text = BuyerSession.Initials;
+
+        string? photo = BuyerSession.AbsoluteUrl(BuyerSession.ProfileImageUrl);
+
+        if (photo != null && Uri.TryCreate(photo, UriKind.Absolute, out var photoUri))
+        {
+            avatarBorder.Content = new Image
+            {
+                Source = ImageSource.FromUri(photoUri),
+                Aspect = Aspect.AspectFill
+            };
+        }
+        else
+        {
+            avatarBorder.Content = avatarInitials;
+        }
     }
 
     private static View StatTile(string label, string value, string icon)
