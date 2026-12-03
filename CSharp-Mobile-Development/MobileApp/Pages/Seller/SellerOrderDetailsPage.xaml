@@ -128,14 +128,14 @@
                                    FontSize="13"
                                    TextColor="{StaticResource BodyText}" />
 
-                            <Border x:Name="PaymentStatusBorder"
+                            <Border x:Name="PaymentStateBorder"
                                     Grid.Column="1"
                                     BackgroundColor="#FFF3D6"
                                     StrokeThickness="0"
                                     Padding="10,4"
                                     StrokeShape="RoundRectangle 9">
 
-                                <Label x:Name="PaymentStatusLabel"
+                                <Label x:Name="PaymentStateLabel"
                                        Text="Unpaid"
                                        FontSize="11.5"
                                        FontAttributes="Bold"
@@ -388,50 +388,6 @@
                                Text="Not specified"
                                FontSize="14"
                                TextColor="{StaticResource HeadingText}" />
-
-                    </VerticalStackLayout>
-                </Border>
-
-                <!-- PAYMENT INFORMATION -->
-                <Border BackgroundColor="{StaticResource CardBackground}"
-                        Stroke="#E4E9E7"
-                        StrokeThickness="1"
-                        Padding="18"
-                        StrokeShape="RoundRectangle 16">
-
-                    <VerticalStackLayout Spacing="10">
-
-                        <Label Text="PAYMENT INFORMATION"
-                               FontSize="11"
-                               FontAttributes="Bold"
-                               TextColor="{StaticResource Secondary}"
-                               CharacterSpacing="1.5" />
-
-                        <Grid ColumnDefinitions="*,Auto">
-                            <Label Text="Payment Method"
-                                   FontSize="13"
-                                   TextColor="{StaticResource BodyText}" />
-
-                            <Label x:Name="PaymentMethodLabel"
-                                   Grid.Column="1"
-                                   Text="Not specified"
-                                   FontSize="13"
-                                   FontAttributes="Bold"
-                                   TextColor="{StaticResource HeadingText}" />
-                        </Grid>
-
-                        <Grid ColumnDefinitions="*,Auto">
-                            <Label Text="Payment Status"
-                                   FontSize="13"
-                                   TextColor="{StaticResource BodyText}" />
-
-                            <Label x:Name="PaymentStatusLabel"
-                                   Grid.Column="1"
-                                   Text="Pending"
-                                   FontSize="13"
-                                   FontAttributes="Bold"
-                                   TextColor="{StaticResource HeadingText}" />
-                        </Grid>
 
                     </VerticalStackLayout>
                 </Border>

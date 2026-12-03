@@ -141,12 +141,7 @@ public partial class SellerOrderDetailsPage : ContentPage, IQueryAttributable
         BarangayLabel.Text =
             order.Barangay ?? "Not specified";
 
-        PaymentMethodLabel.Text =
-            order.PaymentMethod ?? "Not specified";
-
-        PaymentStatusLabel.Text =
-            order.PaymentStatus ?? "Pending";
-
+        // Method and payment state are rendered by UpdatePaymentSection.
         SubtotalLabel.Text = $"₱{order.Subtotal:N2}";
         DeliveryFeeLabel.Text = $"₱{order.DeliveryFee:N2}";
         TotalAmountLabel.Text = $"₱{order.TotalAmount:N2}";
@@ -314,7 +309,7 @@ public partial class SellerOrderDetailsPage : ContentPage, IQueryAttributable
             paymentStatus, "Rejected", StringComparison.OrdinalIgnoreCase);
 
         PaymentMethodValueLabel.Text = method;
-        PaymentStatusLabel.Text = paymentStatus switch
+        PaymentStateLabel.Text = paymentStatus switch
         {
             "AwaitingVerification" => "Waiting for you",
             "Paid" => "Paid",
@@ -330,8 +325,8 @@ public partial class SellerOrderDetailsPage : ContentPage, IQueryAttributable
             _ => ("#EEF2F1", "#4F6B75")
         };
 
-        PaymentStatusBorder.BackgroundColor = Color.FromArgb(colors.Item1);
-        PaymentStatusLabel.TextColor = Color.FromArgb(colors.Item2);
+        PaymentStateBorder.BackgroundColor = Color.FromArgb(colors.Item1);
+        PaymentStateLabel.TextColor = Color.FromArgb(colors.Item2);
 
         bool hasProof = !string.IsNullOrWhiteSpace(order.PaymentReference) ||
                         !string.IsNullOrWhiteSpace(order.PaymentProofUrl);
