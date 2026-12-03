@@ -10,6 +10,8 @@ public static class BuyerSession
     public static string BuyerId { get; set; } = "";
     public static string FullName { get; set; } = "Buyer";
     public static string Email { get; set; } = "";
+    public static string Phone { get; set; } = "";
+    public static string? ProfileImageUrl { get; set; }
 
     public static readonly List<CartLine> Cart = new();
     public static readonly List<BuyerProduct> Favorites = new();
@@ -56,8 +58,29 @@ public static class BuyerSession
         BuyerId = "";
         FullName = "Buyer";
         Email = "";
+        Phone = "";
+        ProfileImageUrl = null;
         Cart.Clear();
         Favorites.Clear();
+    }
+
+    /// <summary>
+    /// Turns a relative server path ("/buyer-images/x.jpg") into an absolute URL
+    /// the Image control can load, leaving absolute URLs untouched.
+    /// </summary>
+    public static string? AbsoluteUrl(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return null;
+        }
+
+        if (path.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+        {
+            return path;
+        }
+
+        return new Uri(Api.BaseAddress!, path.TrimStart('/')).ToString();
     }
 
     public static bool IsFavorite(BuyerProduct product)
@@ -90,6 +113,35 @@ public class BuyerProduct
     public decimal PricePerKg { get; set; }
     public decimal StockKg { get; set; }
     public string? ImageUrl { get; set; }
+    public DateTime CreatedAt { get; set; }
+}
+
+/// <summary>A storefront in the public shop directory (GET /api/shops).</summary>
+public class Shop
+{
+    public string? Id { get; set; }
+    public string BusinessName { get; set; } = "";
+    public string? ProfileImageUrl { get; set; }
+    public int ProductCount { get; set; }
+    public DateTime? NewestProductAt { get; set; }
+
+    public string Initials
+    {
+        get
+        {
+            var words = (BusinessName ?? "").Split(
+                ' ', StringSplitOptions.RemoveEmptyEntries);
+
+            if (words.Length == 0)
+            {
+                return "F";
+            }
+
+            return words.Length == 1
+                ? words[0][..Math.Min(2, words[0].Length)].ToUpperInvariant()
+                : (words[0][..1] + words[1][..1]).ToUpperInvariant();
+        }
+    }
 }
 
 public class BuyerOrder

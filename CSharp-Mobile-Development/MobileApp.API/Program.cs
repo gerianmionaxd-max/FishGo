@@ -111,7 +111,7 @@ app.MapPost("/api/buyers/login", async (BuyerLoginRequest request, MongoDbContex
     var buyer = await db.Buyers.Find(x => x.Email == email).FirstOrDefaultAsync();
     if (buyer == null || !BCrypt.Net.BCrypt.Verify(request.Password ?? string.Empty, buyer.PasswordHash))
         return Results.Unauthorized();
-    return Results.Ok(new { buyer.Id, buyer.FullName, buyer.Email, buyer.Phone });
+    return Results.Ok(new { buyer.Id, buyer.FullName, buyer.Email, buyer.Phone, buyer.ProfileImageUrl });
 });
 app.MapGet("/api/products", async (string? search, string? category, MongoDbContext db) =>
 {
@@ -1030,6 +1030,14 @@ app.MapPost("/api/orders/{id}/completion-proof", async (
 app.MapSellerAnalyticsEndpoints();
 app.MapSellerProfileEndpoints();
 app.MapSellerProfileImageEndpoints();
+
+// ==========================================
+// BUYER PROFILE + PUBLIC SHOP DIRECTORY
+// ==========================================
+
+app.MapBuyerProfileEndpoints();
+app.MapShopEndpoints();
+
 // ==========================================
 // RUN APPLICATION
 // ==========================================

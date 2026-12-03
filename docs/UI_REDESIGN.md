@@ -177,3 +177,41 @@ dotnet build -t:Run -f net11.0-android
 If the build complains, the likely candidates are API-shape drift between the
 installed MAUI version and the styles used here (`Label.TextTransform`,
 `Border.StrokeShape`, `Shadow`). Nothing structural was changed.
+
+---
+
+## 7. Second UI pass (buyer + auth fixes)
+
+Five issues from the emulator screenshots, and what changed:
+
+1. **Buyer / Seller toggle was dead.** MAUI hands a `Tapped` handler the *view*
+   that owns the recogniser, so `(sender as TapGestureRecognizer)?.CommandParameter`
+   was always `null` and the role fell back to buyer. Both switchers (role and
+   Login/Register) now read `TappedEventArgs.Parameter`.
+2. **"New to FishGo? Create an account" removed** from the bottom of the auth
+   card — the *Create account* segment above already does the same job.
+3. **Profile card overlap fixed.** The avatar and the text block had both been
+   added to cell `(0,0)` of the identity grid, which painted the initial and the
+   hatch pattern over the name. Each child now gets its own column, and the whole
+   card is a button that opens **Profile details**.
+4. **Stray headings removed** from the top of the Saved, Orders and Profile tabs
+   (the top bar already names each page).
+5. **Shops carousel + newest-first feed** on the buyer home.
+
+### New endpoints
+
+| Method | Route | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/buyers/{buyerId}/profile` | name, email, phone, picture |
+| `PUT` | `/api/buyers/{buyerId}/profile` | update name + mobile number |
+| `POST` | `/api/buyers/{buyerId}/profile/image` | profile picture upload (≤ 5 MB, jpg/png/webp) |
+| `GET` | `/api/shops` | public shop directory (no email, phone or status) |
+
+Uploads land in `wwwroot/buyer-images`; the previous file is deleted so the
+folder does not grow. Buyer login now also returns `profileImageUrl`, and
+`GET /api/products` is already sorted `CreatedAt` descending, so the feed is
+newest-first both server- and client-side (the app sorts again defensively and
+flags anything listed in the last 48 h with a `NEW` pill).
+
+Buyer-side pages added: `Pages/Buyer/BuyerProfileDetailsPage.cs`, registered as a
+Shell route next to the other buyer pages.

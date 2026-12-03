@@ -41,20 +41,16 @@ public partial class AuthPage : ContentPage
 
     private void OnModeTapped(object? sender, TappedEventArgs e)
     {
-        string? mode = (sender as TapGestureRecognizer)?.CommandParameter as string;
+        // NB: in MAUI the Tapped sender is the *view*, not the recogniser, so the
+        // payload arrives on TappedEventArgs.Parameter (the CommandParameter).
+        string? mode = e.Parameter as string;
         isRegisterMode = string.Equals(mode, "register", StringComparison.OrdinalIgnoreCase);
-        ApplyMode();
-    }
-
-    private void OnModeLinkTapped(object? sender, TappedEventArgs e)
-    {
-        isRegisterMode = !isRegisterMode;
         ApplyMode();
     }
 
     private void OnRoleTapped(object? sender, TappedEventArgs e)
     {
-        string? role = (sender as TapGestureRecognizer)?.CommandParameter as string;
+        string? role = e.Parameter as string;
         isSellerRole = string.Equals(role, "seller", StringComparison.OrdinalIgnoreCase);
         ApplyMode();
     }
@@ -92,8 +88,6 @@ public partial class AuthPage : ContentPage
             : "Juan Dela Cruz";
 
         // --- Copy ---
-        string audience = isSellerRole ? "store" : "catch";
-
         FormTitleLabel.Text = isRegisterMode
             ? (isSellerRole ? "Open your store" : "Join FishGo")
             : "Welcome back";
@@ -114,11 +108,9 @@ public partial class AuthPage : ContentPage
             ? (isSellerRole
                 ? "Your store goes live as soon as your first listing is published."
                 : "Track orders, save favourites and reorder the catch you love.")
-            : $"Your FishGo {audience} account works on this device only — no passwords are stored here.";
-
-        ModeSwitchLink.Text = isRegisterMode
-            ? "Already have an account? Sign in"
-            : "New to FishGo? Create an account";
+            : (isSellerRole
+                ? "Sign in with the email and password you registered your store with."
+                : "Sign in with the email you used to order. Passwords are never stored on this device.");
 
         SubmitButton.IsEnabled = !isBusy;
     }
@@ -355,6 +347,12 @@ public partial class AuthPage : ContentPage
         BuyerSession.Email = root.TryGetProperty("email", out var emailElement)
             ? emailElement.GetString() ?? email
             : email;
+        BuyerSession.Phone = root.TryGetProperty("phone", out var phoneElement)
+            ? phoneElement.GetString() ?? phone
+            : phone;
+        BuyerSession.ProfileImageUrl = root.TryGetProperty("profileImageUrl", out var photoElement)
+            ? photoElement.GetString()
+            : null;
 
         await Shell.Current.GoToAsync(nameof(BuyerHomePage));
         return null;
