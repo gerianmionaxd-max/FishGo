@@ -256,3 +256,57 @@ order list every 10 seconds while the tab is visible (stopped in
 `OnDisappearing`). Polling compares an id+status snapshot and only rebuilds the
 list when something actually changed, and a failed background poll never
 replaces a good list with an error card.
+
+---
+
+## 9. Payments: manual GCash settlement + cash on delivery
+
+Shopee-style automatic payment needs an escrow gateway (PayMongo merchant approval,
+API keys, a public webhook). Without it, the app does the same job by hand, with
+the seller as the verifier — the only party who can actually see the money.
+
+### Where the money goes
+
+Each seller saves a **GCash number + account name** in their profile. The buyer
+pays that number directly, so the seller can check their own GCash history rather
+than trusting a screenshot. The payee details are **snapshotted onto the order**
+at creation (`PayeeGCashNumber`, `PayeeGCashName`), so the account shown to a
+buyer cannot change under an open order.
+
+### Flow
+
+```
+checkout (GCash)  ->  order placed, PaymentStatus = Unpaid
+                  ->  Pay with GCash screen (payee, amount, steps)
+                  ->  buyer pastes reference + optional screenshot
+                  ->  PaymentStatus = AwaitingVerification
+seller opens order -> Payment card: reference + screenshot
+                  ->  Approve  => Paid      (order can now be accepted)
+                  ->  Reject   => Rejected  (buyer may send a new reference)
+```
+
+`Cash on Delivery` is never held back: the seller taps **Mark cash received**,
+which sets `Paid` the same way.
+
+### Rules
+
+| Rule | Where |
+| --- | --- |
+| GCash order cannot leave `Pending` until `PaymentStatus == Paid` | `PUT /api/orders/{id}/status` (server) + Confirm button disabled (app) |
+| Declining an unpaid order is always allowed | same endpoint |
+| A reference of at least 4 characters is required | `POST /api/orders/{id}/payment-proof` |
+| Screenshot is optional, ≤ 5 MB, jpg/png/webp | same |
+| Stores without a GCash number cannot take GCash proofs | same, 400 with a readable message |
+| Buyer can resubmit after a rejection | proof upload overwrites the previous file |
+
+Payment states: `Unpaid` → `AwaitingVerification` → `Paid` / `Rejected`.
+Orders created before this feature carry `Pending`, which every screen treats as
+`Unpaid`.
+
+### Files
+
+- API: `Endpoints/PaymentEndpoints.cs`, `Models/Order.cs` (payment record),
+  `Models/Seller.cs` (`GCashNumber`, `GCashName`), status gate in `Program.cs`.
+- App: `Pages/Buyer/BuyerPaymentPage.cs` (new, route `BuyerPaymentPage`),
+  payment block on the buyer's order card, GCash fields on the seller profile,
+  payment card + review buttons on the seller's order details.

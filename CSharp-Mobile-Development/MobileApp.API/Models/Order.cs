@@ -26,7 +26,23 @@ public class Order
     public string Barangay { get; set; } = string.Empty;
 
     public string PaymentMethod { get; set; } = string.Empty;
-    public string PaymentStatus { get; set; } = "Pending";
+
+    // Unpaid -> AwaitingVerification -> Paid (or Rejected, which the buyer can
+    // answer with a new proof). "Pending" only survives on orders created
+    // before payment tracking existed.
+    public string PaymentStatus { get; set; } = "Unpaid";
+
+    // GCash proof submitted by the buyer and reviewed by the seller.
+    public string? PaymentReference { get; set; }
+    public string? PaymentProofUrl { get; set; }
+    public DateTime? PaymentSubmittedAt { get; set; }
+    public DateTime? PaymentVerifiedAt { get; set; }
+    public string? PaymentRejectionNote { get; set; }
+
+    // Snapshot of where the buyer was told to send the money, taken when the
+    // order is created so the payee details cannot drift under an open order.
+    public string? PayeeGCashNumber { get; set; }
+    public string? PayeeGCashName { get; set; }
 
     // Pending, Confirmed, Preparing,
     // ReadyForDelivery, Completed, Rejected

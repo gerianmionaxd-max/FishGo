@@ -83,6 +83,41 @@ public static class BuyerSession
         return new Uri(Api.BaseAddress!, path.TrimStart('/')).ToString();
     }
 
+    /// <summary>True while the buyer still has to send GCash money.</summary>
+    public static bool NeedsGcashPayment(BuyerOrder order)
+    {
+        if (order.PaymentMethod?.Contains("GCash", StringComparison.OrdinalIgnoreCase) != true)
+        {
+            return false;
+        }
+
+        string status = order.PaymentStatus ?? "Unpaid";
+
+        return !string.Equals(status, "Paid", StringComparison.OrdinalIgnoreCase)
+               && !string.Equals(status, "AwaitingVerification", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Buyer-facing wording for the payment state.</summary>
+    public static string PaymentLabel(BuyerOrder order)
+    {
+        string status = order.PaymentStatus ?? "Unpaid";
+
+        if (string.Equals(status, "Pending", StringComparison.OrdinalIgnoreCase))
+        {
+            status = "Unpaid";
+        }
+
+        return status switch
+        {
+            "AwaitingVerification" => "Payment under review",
+            "Paid" => "Paid",
+            "Rejected" => "Payment rejected",
+            _ => string.Equals(order.PaymentMethod, "Cash on Delivery", StringComparison.OrdinalIgnoreCase)
+                ? "Cash on delivery"
+                : "Payment due"
+        };
+    }
+
     public static bool IsFavorite(BuyerProduct product)
     {
         return Favorites.Any(f => f.Id == product.Id);
@@ -150,6 +185,15 @@ public class BuyerOrder
     public string Status { get; set; } = "Pending";
     public decimal TotalAmount { get; set; }
     public string PaymentMethod { get; set; } = "";
+
+    // Unpaid | AwaitingVerification | Paid | Rejected (legacy: Pending)
+    public string PaymentStatus { get; set; } = "Unpaid";
+    public string? PaymentReference { get; set; }
+    public string? PaymentProofUrl { get; set; }
+    public string? PaymentRejectionNote { get; set; }
+    public string? PayeeGCashNumber { get; set; }
+    public string? PayeeGCashName { get; set; }
+
     public string Barangay { get; set; } = "";
     public string DeliveryAddress { get; set; } = "";
     public DateTime CreatedAt { get; set; }

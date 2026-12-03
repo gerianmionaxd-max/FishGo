@@ -1210,6 +1210,7 @@ public class BuyerCartPage : ContentPage
     private readonly Picker barangayPicker;
     private readonly Picker paymentPicker;
     private readonly Border gcashNotice;
+    private readonly Label gcashNoticeLabel;
     private readonly Button placeOrderButton;
     private readonly Label statusLabel;
 
@@ -1264,20 +1265,21 @@ public class BuyerCartPage : ContentPage
         };
         paymentPicker.SelectedIndexChanged += (_, _) => UpdatePaymentState();
 
+        gcashNoticeLabel = new Label
+        {
+            FontSize = 12,
+            LineHeight = 1.4,
+            TextColor = Theme.Accent
+        };
+
         gcashNotice = new Border
         {
             IsVisible = false,
-            BackgroundColor = Theme.WarningSoft,
+            BackgroundColor = Theme.AccentSoft,
             StrokeThickness = 0,
             Padding = new Thickness(13, 11),
             StrokeShape = new RoundRectangle { CornerRadius = 12 },
-            Content = new Label
-            {
-                Text = "GCash is not live yet — card and e-wallet payments need approved merchant credentials. Please pay cash on delivery for now.",
-                FontSize = 12,
-                LineHeight = 1.4,
-                TextColor = Theme.Warning
-            }
+            Content = gcashNoticeLabel
         };
 
         subtotalLabel = new Label { FontSize = 12.5, TextColor = Theme.InkMuted };
@@ -1629,13 +1631,27 @@ public class BuyerCartPage : ContentPage
         summaryCountLabel.Text = count == 1 ? "1 item" : $"{count} items";
         subtotalLabel.Text = $"₱{subtotal:N2}";
         totalLabel.Text = $"₱{subtotal:N2}";
+
+        if (gcashNotice.IsVisible)
+        {
+            UpdatePaymentState();
+        }
     }
 
     private void UpdatePaymentState()
     {
-        bool isGcash = string.Equals(paymentPicker.SelectedItem?.ToString(), "GCash", StringComparison.OrdinalIgnoreCase);
+        bool isGcash = string.Equals(
+            paymentPicker.SelectedItem?.ToString(), "GCash", StringComparison.OrdinalIgnoreCase);
+
         gcashNotice.IsVisible = isGcash;
-        placeOrderButton.IsEnabled = !isGcash && BuyerSession.Cart.Count > 0 && !isPlacing;
+
+        if (isGcash)
+        {
+            gcashNoticeLabel.Text =
+                $"You will send ₱{BuyerSession.CartSubtotal:N2} to the seller's GCash after placing the order, then upload the reference so they can verify it.";
+        }
+
+        placeOrderButton.IsEnabled = BuyerSession.Cart.Count > 0 && !isPlacing;
     }
 
     private async Task PlaceOrderAsync()
@@ -1673,17 +1689,16 @@ public class BuyerCartPage : ContentPage
 
         string payment = paymentPicker.SelectedItem.ToString() ?? "Cash on Delivery";
 
-        if (string.Equals(payment, "GCash", StringComparison.OrdinalIgnoreCase))
-        {
-            ShowStatus("GCash is not available yet. Please use cash on delivery.");
-            return;
-        }
+        bool payWithGcash = string.Equals(
+            payment, "GCash", StringComparison.OrdinalIgnoreCase);
 
         try
         {
             isPlacing = true;
             placeOrderButton.IsEnabled = false;
             placeOrderButton.Text = "Placing order…";
+
+            var placedOrderIds = new List<string>();
 
             // One order per seller, same as before.
             foreach (var group in BuyerSession.Cart.GroupBy(x => x.Product.SellerId).ToList())
@@ -1696,7 +1711,7 @@ public class BuyerCartPage : ContentPage
                     DeliveryFee = 0m,
                     DeliveryAddress = addressEntry.Text,
                     Barangay = barangayPicker.SelectedItem.ToString(),
-                    PaymentMethod = "Cash on Delivery"
+                    PaymentMethod = payment
                 };
 
                 using var response = await BuyerSession.Api.PostAsJsonAsync("api/orders", request);
@@ -1709,15 +1724,51 @@ public class BuyerCartPage : ContentPage
                         : body);
                     return;
                 }
+
+                string bodyText = await response.Content.ReadAsStringAsync();
+
+                try
+                {
+                    using var document = JsonDocument.Parse(bodyText);
+
+                    string? id = document.RootElement
+                        .GetProperty("order")
+                        .GetProperty("id")
+                        .GetString();
+
+                    if (!string.IsNullOrWhiteSpace(id))
+                    {
+                        placedOrderIds.Add(id!);
+                    }
+                }
+                catch (Exception)
+                {
+                    // The order exists; we just cannot deep-link to its payment.
+                }
             }
 
             BuyerSession.Cart.Clear();
             RenderCart();
 
+            if (payWithGcash && placedOrderIds.Count == 1)
+            {
+                // Straight into payment: the order is placed but unpaid.
+                await Shell.Current.GoToAsync(
+                    nameof(BuyerPaymentPage),
+                    new Dictionary<string, object>
+                    {
+                        ["OrderId"] = placedOrderIds[0]
+                    });
+
+                return;
+            }
+
             await DisplayAlertAsync(
                 "Order placed",
-                "Your order is with the seller. Delivery fees are still being configured for your barangay.",
-                "Track order");
+                payWithGcash
+                    ? $"{placedOrderIds.Count} orders are waiting for GCash payment. Tap Pay now on each one in Your orders."
+                    : "Your order is with the seller. Pay in cash when it arrives.",
+                "OK");
 
             await Shell.Current.GoToAsync(nameof(BuyerOrdersPage));
         }
@@ -1901,7 +1952,7 @@ public class BuyerOrdersPage : ContentPage
                 ?? new List<BuyerOrder>();
 
             string snapshot = string.Join(
-                "|", orders.Select(o => $"{o.Id}:{o.Status}"));
+                "|", orders.Select(o => $"{o.Id}:{o.Status}:{o.PaymentStatus}"));
 
             if (silent && snapshot == lastSnapshot)
             {
@@ -2043,6 +2094,8 @@ public class BuyerOrdersPage : ContentPage
             TextColor = Theme.Ink
         }, 1, 0);
 
+        var paymentBlock = BuildPaymentBlock(order);
+
         var card = new Border
         {
             BackgroundColor = Theme.Surface,
@@ -2064,12 +2117,110 @@ public class BuyerOrdersPage : ContentPage
                         Text = $"{kg:N1} kg total · {order.PaymentMethod}",
                         FontSize = 11.5,
                         TextColor = Theme.InkMuted
-                    }
+                    },
+                    paymentBlock
                 }
             }
         };
 
         return card;
+    }
+
+    /// <summary>
+    /// Payment state for one order: a coloured pill, the rejection reason when
+    /// there is one, and a Pay now button while GCash money is still owed.
+    /// </summary>
+    private static View BuildPaymentBlock(BuyerOrder order)
+    {
+        string status = order.PaymentStatus ?? "Unpaid";
+        bool paid = string.Equals(status, "Paid", StringComparison.OrdinalIgnoreCase);
+        bool awaiting = string.Equals(status, "AwaitingVerification", StringComparison.OrdinalIgnoreCase);
+        bool rejected = string.Equals(status, "Rejected", StringComparison.OrdinalIgnoreCase);
+
+        var foreground = paid ? Theme.Success
+            : awaiting ? Theme.Warning
+            : rejected ? Theme.Danger
+            : Theme.InkMuted;
+
+        var background = paid ? Theme.SuccessSoft
+            : awaiting ? Theme.WarningSoft
+            : rejected ? Theme.DangerSoft
+            : Theme.SurfaceMuted;
+
+        var stack = new VerticalStackLayout
+        {
+            Spacing = 8,
+            Children =
+            {
+                new HorizontalStackLayout
+                {
+                    Spacing = 8,
+                    Children =
+                    {
+                        BuyerChrome.Icon(AppIcons.Wallet, AppIcons.Muted, 15),
+                        BuyerChrome.Pill(BuyerSession.PaymentLabel(order), foreground, background, 10)
+                    }
+                }
+            }
+        };
+
+        if (rejected && !string.IsNullOrWhiteSpace(order.PaymentRejectionNote))
+        {
+            stack.Children.Add(new Label
+            {
+                Text = order.PaymentRejectionNote,
+                FontSize = 11.5,
+                LineHeight = 1.35,
+                TextColor = Theme.Danger
+            });
+        }
+
+        if (BuyerSession.NeedsGcashPayment(order) && order.Id != null)
+        {
+            var payButton = new Button
+            {
+                Text = rejected ? "Send payment again" : "Pay with GCash",
+                Style = (Style)Application.Current!.Resources["SmallButton"],
+                HorizontalOptions = LayoutOptions.Fill
+            };
+
+            payButton.Clicked += async (_, _) =>
+            {
+                if (order.Id == null)
+                {
+                    return;
+                }
+
+                await Shell.Current.GoToAsync(
+                    nameof(BuyerPaymentPage),
+                    new Dictionary<string, object>
+                    {
+                        ["OrderId"] = order.Id
+                    });
+            };
+
+            stack.Children.Add(payButton);
+        }
+        else if (awaiting)
+        {
+            stack.Children.Add(new Label
+            {
+                Text = "The seller is checking your GCash reference.",
+                FontSize = 11.5,
+                TextColor = Theme.InkMuted
+            });
+        }
+        else if (!paid && !string.Equals(order.PaymentMethod, "Cash on Delivery", StringComparison.OrdinalIgnoreCase))
+        {
+            stack.Children.Add(new Label
+            {
+                Text = "This store has not added a GCash number yet — contact the seller.",
+                FontSize = 11.5,
+                TextColor = Theme.Warning
+            });
+        }
+
+        return stack;
     }
 }
 
