@@ -368,7 +368,8 @@ public class BuyerProfileDetailsPage : ContentPage
                 return;
             }
 
-            string extension = Path.GetExtension(result.FileName).ToLowerInvariant();
+            // Fully qualified: the Shapes using above also brings in a Path type.
+            string extension = System.IO.Path.GetExtension(result.FileName).ToLowerInvariant();
 
             if (extension is not (".jpg" or ".jpeg" or ".png" or ".webp"))
             {
