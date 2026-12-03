@@ -69,8 +69,9 @@ public static class PaymentEndpoints
                 return Results.NotFound(new { message = "Order not found." });
             }
 
-            if (order.PaymentMethod.Equals(
-                "Cash on Delivery", StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(
+                order.PaymentMethod, "Cash on Delivery",
+                StringComparison.OrdinalIgnoreCase))
             {
                 return Results.BadRequest(new
                 {
@@ -215,7 +216,8 @@ public static class PaymentEndpoints
                 });
             }
 
-            bool isCash = order.PaymentMethod.Equals(
+            bool isCash = string.Equals(
+                order.PaymentMethod,
                 "Cash on Delivery",
                 StringComparison.OrdinalIgnoreCase);
 

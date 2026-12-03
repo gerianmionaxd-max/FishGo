@@ -54,7 +54,7 @@ public partial class AddProductPage : ContentPage, IQueryAttributable
     {
         try
         {
-            string action = await DisplayActionSheet(
+            string action = await DisplayActionSheetAsync(
                 "Product Image",
                 "Cancel",
                 null,
@@ -78,7 +78,13 @@ public partial class AddProductPage : ContentPage, IQueryAttributable
             }
             else if (action == "Choose from Gallery")
             {
-                photo = await MediaPicker.Default.PickPhotoAsync();
+                // PickPhotosAsync replaces the obsolete PickPhotoAsync and can
+                // return several files; a product has a single photo, so the
+                // first selection wins.
+                List<FileResult> picks =
+                    await MediaPicker.Default.PickPhotosAsync();
+
+                photo = picks.FirstOrDefault();
             }
 
             if (photo == null)
