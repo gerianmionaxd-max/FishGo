@@ -23,6 +23,10 @@ public class Seller
     // SELLER PROFILE PICTURE
     public string? ProfileImageUrl { get; set; }
 
+    // Where buyers send GCash payments for this store's orders.
+    public string? GCashNumber { get; set; }
+    public string? GCashName { get; set; }
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public string Status { get; set; } = "Pending";

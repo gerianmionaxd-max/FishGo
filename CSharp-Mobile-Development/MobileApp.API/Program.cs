@@ -696,7 +696,9 @@ app.MapPost("/api/orders", async (
         DeliveryAddress = request.DeliveryAddress.Trim(),
         Barangay = request.Barangay.Trim(),
         PaymentMethod = request.PaymentMethod.Trim(),
-        PaymentStatus = "Pending",
+        PaymentStatus = "Unpaid",
+        PayeeGCashNumber = seller.GCashNumber,
+        PayeeGCashName = seller.GCashName,
         Status = "Pending",
         CreatedAt = DateTime.UtcNow,
         UpdatedAt = DateTime.UtcNow
@@ -831,6 +833,22 @@ app.MapPut("/api/orders/{id}/status", async (
         return Results.BadRequest(new
         {
             message = "This order can no longer be updated."
+        });
+    }
+
+    // Cash on Delivery is settled at the door, so only e-wallet orders are held
+    // back. Declining an unpaid order stays allowed.
+    bool isCash = order.PaymentMethod.Equals(
+        "Cash on Delivery",
+        StringComparison.OrdinalIgnoreCase);
+
+    if (!isCash &&
+        !string.Equals(newStatus, "Rejected", StringComparison.OrdinalIgnoreCase) &&
+        !string.Equals(order.PaymentStatus, "Paid", StringComparison.OrdinalIgnoreCase))
+    {
+        return Results.BadRequest(new
+        {
+            message = "The buyer has not paid for this order yet. Approve the GCash payment first."
         });
     }
 
@@ -1037,6 +1055,7 @@ app.MapSellerProfileImageEndpoints();
 
 app.MapBuyerProfileEndpoints();
 app.MapShopEndpoints();
+app.MapPaymentEndpoints();
 
 // ==========================================
 // RUN APPLICATION

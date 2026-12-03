@@ -47,7 +47,9 @@ public static class SellerProfileEndpoints
     seller.Phone,
     seller.Status,
     seller.CreatedAt,
-    seller.ProfileImageUrl
+    seller.ProfileImageUrl,
+    seller.GCashNumber,
+    seller.GCashName
 });
         });
 
@@ -115,11 +117,28 @@ public static class SellerProfileEndpoints
                 });
             }
 
+            string gcashNumber = request.GCashNumber?.Trim() ?? string.Empty;
+            string gcashName = request.GCashName?.Trim() ?? string.Empty;
+
+            // A number without a name (or the reverse) is useless to the buyer,
+            // so accept either both or neither.
+            if (gcashNumber.Length > 0 && gcashName.Length == 0)
+            {
+                return Results.BadRequest(new
+                {
+                    message = "Add the GCash account name together with the number."
+                });
+            }
+
             var update = Builders<MobileApp.API.Models.Seller>.Update
                 .Set(s => s.FullName, request.FullName.Trim())
                 .Set(s => s.BusinessName, request.BusinessName.Trim())
                 .Set(s => s.Email, email)
-                .Set(s => s.Phone, request.Phone.Trim());
+                .Set(s => s.Phone, request.Phone.Trim())
+                .Set(s => s.GCashNumber,
+                    gcashNumber.Length == 0 ? null : gcashNumber)
+                .Set(s => s.GCashName,
+                    gcashName.Length == 0 ? null : gcashName);
 
             var updatedSeller = await db.Sellers.FindOneAndUpdateAsync(
                 s => s.Id == sellerId,
@@ -139,7 +158,9 @@ public static class SellerProfileEndpoints
     updatedSeller.Phone,
     updatedSeller.Status,
     updatedSeller.CreatedAt,
-    updatedSeller.ProfileImageUrl
+    updatedSeller.ProfileImageUrl,
+    updatedSeller.GCashNumber,
+    updatedSeller.GCashName
 });
         });
     }
@@ -149,5 +170,7 @@ public record SellerProfileUpdateRequest(
     string FullName,
     string BusinessName,
     string Email,
-    string Phone
+    string Phone,
+    string? GCashNumber = null,
+    string? GCashName = null
 );

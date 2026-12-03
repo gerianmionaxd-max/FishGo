@@ -282,18 +282,10 @@ private async void OnProfileClicked(
 
 // ==========================================
 // STORE OVERVIEW RESPONSE
+//
+// The profile payload itself is SellerProfileResponse, declared once in
+// SellerProfilePage.xaml.cs (same namespace).
 // ==========================================
-
-public class SellerProfileResponse
-{
-    public string? Id { get; set; }
-
-    public string? FullName { get; set; }
-
-    public string? BusinessName { get; set; }
-
-    public string? ProfileImageUrl { get; set; }
-}
 
 public class StoreOverviewResponse
 {

@@ -129,6 +129,8 @@ public partial class SellerProfilePage : ContentPage, IQueryAttributable
         BusinessNameEntry.Text = profile.BusinessName;
         EmailEntry.Text = profile.Email;
         PhoneEntry.Text = profile.Phone;
+        GCashNumberEntry.Text = profile.GCashNumber ?? string.Empty;
+        GCashNameEntry.Text = profile.GCashName ?? string.Empty;
 
         ProfileNameLabel.Text = profile.FullName;
         ProfileBusinessLabel.Text = profile.BusinessName;
@@ -457,6 +459,8 @@ public partial class SellerProfilePage : ContentPage, IQueryAttributable
         BusinessNameEntry.IsReadOnly = !editing;
         EmailEntry.IsReadOnly = !editing;
         PhoneEntry.IsReadOnly = !editing;
+        GCashNumberEntry.IsReadOnly = !editing;
+        GCashNameEntry.IsReadOnly = !editing;
 
         EditProfileButton.IsVisible = !editing;
         SaveChangesButton.IsVisible = editing;
@@ -470,6 +474,8 @@ public partial class SellerProfilePage : ContentPage, IQueryAttributable
         BusinessNameEntry.BackgroundColor = entryColor;
         EmailEntry.BackgroundColor = entryColor;
         PhoneEntry.BackgroundColor = entryColor;
+        GCashNumberEntry.BackgroundColor = entryColor;
+        GCashNameEntry.BackgroundColor = entryColor;
     }
 
     // ==========================================
@@ -500,6 +506,18 @@ public partial class SellerProfilePage : ContentPage, IQueryAttributable
         string businessName = BusinessNameEntry.Text?.Trim() ?? "";
         string email = EmailEntry.Text?.Trim() ?? "";
         string phone = PhoneEntry.Text?.Trim() ?? "";
+        string gcashNumber = GCashNumberEntry.Text?.Trim() ?? "";
+        string gcashName = GCashNameEntry.Text?.Trim() ?? "";
+
+        if (gcashNumber.Length > 0 && gcashName.Length == 0)
+        {
+            await DisplayAlertAsync(
+                "GCash Account Name Missing",
+                "Add the account name that goes with the GCash number, so buyers can check who they are paying.",
+                "OK");
+
+            return;
+        }
 
         if (string.IsNullOrWhiteSpace(fullName) ||
             string.IsNullOrWhiteSpace(businessName) ||
@@ -537,14 +555,18 @@ public partial class SellerProfilePage : ContentPage, IQueryAttributable
             fullName,
             businessName,
             email,
-            phone);
+            phone,
+            gcashNumber,
+            gcashName);
     }
 
     private async Task UpdateProfileAsync(
         string fullName,
         string businessName,
         string email,
-        string phone)
+        string phone,
+        string gcashNumber,
+        string gcashName)
     {
         try
         {
@@ -555,7 +577,9 @@ public partial class SellerProfilePage : ContentPage, IQueryAttributable
                 FullName = fullName,
                 BusinessName = businessName,
                 Email = email,
-                Phone = phone
+                Phone = phone,
+                GCashNumber = gcashNumber,
+                GCashName = gcashName
             };
 
             var response = await httpClient.PutAsJsonAsync(
@@ -668,6 +692,10 @@ public class SellerProfileResponse
     public DateTime CreatedAt { get; set; }
 
     public string? ProfileImageUrl { get; set; }
+
+    public string? GCashNumber { get; set; }
+
+    public string? GCashName { get; set; }
 }
 
 // ==========================================
@@ -683,4 +711,8 @@ public class SellerProfileUpdateRequest
     public string Email { get; set; } = string.Empty;
 
     public string Phone { get; set; } = string.Empty;
+
+    public string? GCashNumber { get; set; }
+
+    public string? GCashName { get; set; }
 }

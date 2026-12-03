@@ -190,6 +190,40 @@
 
                             <BoxView Style="{StaticResource Hairline}" />
 
+                            <!-- Payout details: shown to buyers at checkout -->
+                            <VerticalStackLayout Spacing="7">
+                                <Label Text="GCash number" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource InputShell}">
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+                                        <Image Source="ic_wallet_teal.png"
+                                               HeightRequest="18" WidthRequest="18"
+                                               VerticalOptions="Center" />
+                                        <Entry x:Name="GCashNumberEntry"
+                                               Grid.Column="1"
+                                               Placeholder="09XX XXX XXXX"
+                                               Keyboard="Telephone"
+                                               IsReadOnly="True"
+                                               Style="{StaticResource InputField}" />
+                                    </Grid>
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Spacing="7">
+                                <Label Text="GCash account name" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource InputShell}">
+                                    <Entry x:Name="GCashNameEntry"
+                                           Placeholder="Name registered in GCash"
+                                           IsReadOnly="True"
+                                           Style="{StaticResource InputField}" />
+                                </Border>
+                                <Label Text="Buyers send GCash payments to this number. Leave both blank to accept cash on delivery only."
+                                       FontSize="11.5"
+                                       LineHeight="1.35"
+                                       TextColor="{StaticResource InkMuted}" />
+                            </VerticalStackLayout>
+
+                            <BoxView Style="{StaticResource Hairline}" />
+
                             <Grid ColumnDefinitions="*,Auto">
                                 <Label Text="Account created"
                                        FontSize="12.5"

@@ -94,6 +94,132 @@
                     </VerticalStackLayout>
                 </Border>
 
+                <!-- PAYMENT -->
+                <Border x:Name="PaymentCard"
+                        BackgroundColor="{StaticResource CardBackground}"
+                        Stroke="#E4E9E7"
+                        StrokeThickness="1"
+                        Padding="18"
+                        StrokeShape="RoundRectangle 16">
+
+                    <VerticalStackLayout Spacing="12">
+
+                        <Label Text="PAYMENT"
+                               FontSize="11"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource Secondary}"
+                               CharacterSpacing="1.5" />
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="Method"
+                                   FontSize="13"
+                                   TextColor="{StaticResource BodyText}" />
+
+                            <Label x:Name="PaymentMethodValueLabel"
+                                   Grid.Column="1"
+                                   Text="Cash on Delivery"
+                                   FontSize="13"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource HeadingText}" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="Payment status"
+                                   FontSize="13"
+                                   TextColor="{StaticResource BodyText}" />
+
+                            <Border x:Name="PaymentStatusBorder"
+                                    Grid.Column="1"
+                                    BackgroundColor="#FFF3D6"
+                                    StrokeThickness="0"
+                                    Padding="10,4"
+                                    StrokeShape="RoundRectangle 9">
+
+                                <Label x:Name="PaymentStatusLabel"
+                                       Text="Unpaid"
+                                       FontSize="11.5"
+                                       FontAttributes="Bold"
+                                       TextColor="#A66A00" />
+                            </Border>
+                        </Grid>
+
+                        <!-- GCash proof submitted by the buyer -->
+                        <VerticalStackLayout x:Name="PaymentProofSection"
+                                             Spacing="10"
+                                             IsVisible="False">
+
+                            <BoxView HeightRequest="1" Color="#E4E9E7" />
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="GCash reference"
+                                       FontSize="13"
+                                       TextColor="{StaticResource BodyText}" />
+
+                                <Label x:Name="PaymentReferenceLabel"
+                                       Grid.Column="1"
+                                       Text="-"
+                                       FontSize="13"
+                                       FontAttributes="Bold"
+                                       TextColor="{StaticResource HeadingText}" />
+                            </Grid>
+
+                            <Image x:Name="PaymentProofImage"
+                                   HeightRequest="210"
+                                   Aspect="AspectFill"
+                                   IsVisible="False" />
+
+                            <Label x:Name="PaymentRejectionLabel"
+                                   IsVisible="False"
+                                   FontSize="12"
+                                   LineHeight="1.35"
+                                   TextColor="{StaticResource Danger}" />
+                        </VerticalStackLayout>
+
+                        <Label x:Name="PaymentHintLabel"
+                               FontSize="11.5"
+                               LineHeight="1.35"
+                               TextColor="{StaticResource MutedText}" />
+
+                        <!-- GCash: verify the money, or send it back for a new proof -->
+                        <Grid x:Name="PaymentReviewLayout"
+                              ColumnDefinitions="*,*"
+                              ColumnSpacing="10"
+                              IsVisible="False">
+
+                            <Button x:Name="ApprovePaymentButton"
+                                    Text="Approve payment"
+                                    BackgroundColor="{StaticResource Primary}"
+                                    TextColor="White"
+                                    CornerRadius="10"
+                                    HeightRequest="46"
+                                    FontAttributes="Bold"
+                                    Clicked="OnApprovePaymentClicked" />
+
+                            <Button x:Name="RejectPaymentButton"
+                                    Grid.Column="1"
+                                    Text="Reject"
+                                    BackgroundColor="{StaticResource DangerSoft}"
+                                    TextColor="{StaticResource Danger}"
+                                    CornerRadius="10"
+                                    HeightRequest="46"
+                                    FontAttributes="Bold"
+                                    Clicked="OnRejectPaymentClicked" />
+                        </Grid>
+
+                        <!-- Cash on delivery: record the cash -->
+                        <Button x:Name="MarkCashPaidButton"
+                                Text="Mark cash received"
+                                BackgroundColor="{StaticResource Secondary}"
+                                TextColor="White"
+                                CornerRadius="10"
+                                HeightRequest="46"
+                                FontAttributes="Bold"
+                                IsVisible="False"
+                                Clicked="OnMarkCashPaidClicked" />
+
+                    </VerticalStackLayout>
+                </Border>
+
                 <!-- ORDER ACTIONS -->
                 <Border x:Name="OrderActionsCard"
                         IsVisible="False"

@@ -130,7 +130,8 @@ public partial class SellerOrderDetailsPage : ContentPage, IQueryAttributable
         StatusLabel.Text = status;
 
         UpdateStatusAppearance(status);
-        UpdateOrderActions(status);
+        UpdatePaymentSection(order);
+        UpdateOrderActions(status, order);
 
         DeliveryAddressLabel.Text =
             string.IsNullOrWhiteSpace(order.DeliveryAddress)
@@ -171,7 +172,7 @@ public partial class SellerOrderDetailsPage : ContentPage, IQueryAttributable
                 order.SellerMessage ?? string.Empty;
 
             CompletionImage.Source =
-                order.CompletionImageUrl;
+                AbsoluteUrl(order.CompletionImageUrl);
 
             ProofDateLabel.Text = order.ProofSubmittedAt.HasValue
                 ? $"Submitted: {order.ProofSubmittedAt.Value.ToLocalTime():MMM dd, yyyy - hh:mm tt}"
@@ -180,7 +181,7 @@ public partial class SellerOrderDetailsPage : ContentPage, IQueryAttributable
     }
 
     // SHOW ACTIONS BASED ON ORDER STATUS
-    private void UpdateOrderActions(string status)
+    private void UpdateOrderActions(string status, OrderDetailsResponse order)
     {
         // Pending used to hide the whole card, which left the seller with no way
         // to accept or reject an order at all.
@@ -211,10 +212,23 @@ public partial class SellerOrderDetailsPage : ContentPage, IQueryAttributable
 
         CompleteOrderButton.IsVisible = isReady;
 
+        // GCash orders cannot move forward until the money is verified; cash is
+        // settled at the door, so those orders are never held back.
+        bool isCash = string.Equals(
+            order.PaymentMethod, "Cash on Delivery", StringComparison.OrdinalIgnoreCase);
+
+        bool isPaid = string.Equals(
+            order.PaymentStatus, "Paid", StringComparison.OrdinalIgnoreCase);
+
+        bool paymentBlocked = !isCash && !isPaid;
+
+        ConfirmOrderButton.IsEnabled = !paymentBlocked;
+
         if (isPending)
         {
-            OrderActionDescription.Text =
-                "A buyer is waiting. Confirm the order to start preparing, or decline it if you cannot fulfil it.";
+            OrderActionDescription.Text = paymentBlocked
+                ? "Waiting for the buyer's GCash payment. Approve it above before confirming the order."
+                : "A buyer is waiting. Confirm the order to start preparing, or decline it if you cannot fulfil it.";
         }
         else if (isConfirmed)
         {
@@ -252,6 +266,244 @@ public partial class SellerOrderDetailsPage : ContentPage, IQueryAttributable
 
         StatusLabel.TextColor =
             Color.FromArgb(colors.Item2);
+    }
+
+    /// <summary>
+    /// Server paths such as "/payment-proofs/x.jpg" are relative to the API,
+    /// not to the device, so they need the base address to load.
+    /// </summary>
+    private static ImageSource? AbsoluteUrl(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return null;
+        }
+
+        if (path.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+        {
+            return ImageSource.FromUri(new Uri(path));
+        }
+
+        return ImageSource.FromUri(new Uri(httpClient.BaseAddress!, path.TrimStart('/')));
+    }
+
+    // ==========================================
+    // PAYMENT STATE
+    // ==========================================
+
+    private void UpdatePaymentSection(OrderDetailsResponse order)
+    {
+        string method = order.PaymentMethod ?? "Cash on Delivery";
+        bool isCash = string.Equals(method, "Cash on Delivery", StringComparison.OrdinalIgnoreCase);
+
+        string paymentStatus = order.PaymentStatus ?? "Unpaid";
+
+        if (string.Equals(paymentStatus, "Pending", StringComparison.OrdinalIgnoreCase))
+        {
+            // Orders created before payment tracking existed.
+            paymentStatus = "Unpaid";
+        }
+
+        bool isAwaiting = string.Equals(
+            paymentStatus, "AwaitingVerification", StringComparison.OrdinalIgnoreCase);
+
+        bool isPaid = string.Equals(
+            paymentStatus, "Paid", StringComparison.OrdinalIgnoreCase);
+
+        bool isRejected = string.Equals(
+            paymentStatus, "Rejected", StringComparison.OrdinalIgnoreCase);
+
+        PaymentMethodValueLabel.Text = method;
+        PaymentStatusLabel.Text = paymentStatus switch
+        {
+            "AwaitingVerification" => "Waiting for you",
+            "Paid" => "Paid",
+            "Rejected" => "Rejected",
+            _ => "Unpaid"
+        };
+
+        var colors = paymentStatus switch
+        {
+            "Paid" => ("#DDF4E2", "#238443"),
+            "AwaitingVerification" => ("#FFF3D6", "#A66A00"),
+            "Rejected" => ("#FFE0E0", "#B42318"),
+            _ => ("#EEF2F1", "#4F6B75")
+        };
+
+        PaymentStatusBorder.BackgroundColor = Color.FromArgb(colors.Item1);
+        PaymentStatusLabel.TextColor = Color.FromArgb(colors.Item2);
+
+        bool hasProof = !string.IsNullOrWhiteSpace(order.PaymentReference) ||
+                        !string.IsNullOrWhiteSpace(order.PaymentProofUrl);
+
+        PaymentProofSection.IsVisible = !isCash && hasProof;
+
+        PaymentReferenceLabel.Text = string.IsNullOrWhiteSpace(order.PaymentReference)
+            ? "-"
+            : order.PaymentReference;
+
+        bool hasImage = !string.IsNullOrWhiteSpace(order.PaymentProofUrl);
+
+        PaymentProofImage.IsVisible = hasImage;
+
+        if (hasImage)
+        {
+            PaymentProofImage.Source = AbsoluteUrl(order.PaymentProofUrl);
+        }
+
+        PaymentRejectionLabel.IsVisible = isRejected &&
+            !string.IsNullOrWhiteSpace(order.PaymentRejectionNote);
+
+        if (PaymentRejectionLabel.IsVisible)
+        {
+            PaymentRejectionLabel.Text = order.PaymentRejectionNote;
+        }
+
+        // GCash: approve or reject a submitted proof.
+        PaymentReviewLayout.IsVisible = !isCash && isAwaiting;
+
+        // Cash on delivery: record the cash whenever it has not been recorded.
+        MarkCashPaidButton.IsVisible = isCash && !isPaid;
+
+        if (isCash)
+        {
+            PaymentHintLabel.Text = isPaid
+                ? "Cash received. Nothing left to do."
+                : "Cash is collected on delivery. Tap the button once you have the money.";
+        }
+        else if (isAwaiting)
+        {
+            PaymentHintLabel.Text =
+                "Check your GCash history for this reference and amount, then approve it.";
+        }
+        else if (isPaid)
+        {
+            PaymentHintLabel.Text = "Payment verified. You can now accept the order.";
+        }
+        else if (isRejected)
+        {
+            PaymentHintLabel.Text =
+                "You rejected the previous proof. The buyer can send a new reference.";
+        }
+        else
+        {
+            PaymentHintLabel.Text = string.IsNullOrWhiteSpace(order.PayeeGCashNumber)
+                ? "This order asked for GCash but no GCash number was saved. Add one in your profile."
+                : "Waiting for the buyer to send the GCash payment.";
+        }
+    }
+
+    private async void OnApprovePaymentClicked(object? sender, EventArgs e)
+    {
+        bool confirm = await DisplayAlertAsync(
+            "Approve payment",
+            "Have you received this GCash payment? Approving it lets the order move forward.",
+            "Yes, received",
+            "Not yet");
+
+        if (!confirm)
+        {
+            return;
+        }
+
+        await UpdatePaymentStatusAsync("Paid");
+    }
+
+    private async void OnRejectPaymentClicked(object? sender, EventArgs e)
+    {
+        bool confirm = await DisplayAlertAsync(
+            "Reject payment",
+            "Use this when the reference does not match a payment you received. The buyer can send a new proof.",
+            "Reject",
+            "Cancel");
+
+        if (!confirm)
+        {
+            return;
+        }
+
+        await UpdatePaymentStatusAsync("Rejected");
+    }
+
+    private async void OnMarkCashPaidClicked(object? sender, EventArgs e)
+    {
+        bool confirm = await DisplayAlertAsync(
+            "Cash received",
+            "Confirm that you have the cash for this order.",
+            "Yes, received",
+            "Cancel");
+
+        if (!confirm)
+        {
+            return;
+        }
+
+        await UpdatePaymentStatusAsync("Paid");
+    }
+
+    private async Task UpdatePaymentStatusAsync(string paymentStatus)
+    {
+        if (isUpdating)
+        {
+            return;
+        }
+
+        try
+        {
+            isUpdating = true;
+
+            ApprovePaymentButton.IsEnabled = false;
+            RejectPaymentButton.IsEnabled = false;
+            MarkCashPaidButton.IsEnabled = false;
+
+            LoadingIndicator.IsVisible = true;
+            LoadingIndicator.IsRunning = true;
+
+            var request = new PaymentReviewRequest
+            {
+                SellerId = SellerId,
+                Status = paymentStatus,
+                Note = null
+            };
+
+            using var response = await httpClient.PutAsJsonAsync(
+                $"api/orders/{OrderId}/payment",
+                request);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                await DisplayAlertAsync(
+                    "Payment not updated",
+                    await response.Content.ReadAsStringAsync(),
+                    "OK");
+
+                return;
+            }
+
+            await LoadOrderDetailsAsync();
+        }
+        catch (HttpRequestException)
+        {
+            await DisplayAlertAsync(
+                "Connection Error",
+                "Cannot connect to FishGo API. Check if the API server is running.",
+                "OK");
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Error", ex.Message, "OK");
+        }
+        finally
+        {
+            isUpdating = false;
+
+            ApprovePaymentButton.IsEnabled = true;
+            RejectPaymentButton.IsEnabled = true;
+            MarkCashPaidButton.IsEnabled = true;
+
+            LoadingIndicator.IsRunning = false;
+            LoadingIndicator.IsVisible = false;
+        }
     }
 
     // CONFIRM ORDER
@@ -717,6 +969,15 @@ public class OrderStatusUpdateRequest
 }
 
 // ORDER API RESPONSE
+public class PaymentReviewRequest
+{
+    public string SellerId { get; set; } = string.Empty;
+
+    public string? Status { get; set; }
+
+    public string? Note { get; set; }
+}
+
 public class OrderDetailsResponse
 {
     public string? Id { get; set; }
@@ -740,6 +1001,14 @@ public class OrderDetailsResponse
     public string? PaymentMethod { get; set; }
 
     public string? PaymentStatus { get; set; }
+
+    public string? PaymentReference { get; set; }
+
+    public string? PaymentProofUrl { get; set; }
+
+    public string? PaymentRejectionNote { get; set; }
+
+    public string? PayeeGCashNumber { get; set; }
 
     public string? Status { get; set; }
 
