@@ -190,3 +190,34 @@ Also check that the shell is in the intended clone — the build must run from
 `C:\dev\FishGo\CSharp-Mobile-Development\MobileApp`, not from an archive in
 `Downloads`. Only one clone should be built at a time; an old copy in `Downloads`
 is useful for nothing but this class of confusion.
+
+## Atlas: "MongoDB is NOT reachable at mongodb+srv://…"
+
+A `mongodb+srv` cluster is far slower to reach than a local `mongod`: the driver
+does a DNS SRV lookup, a TLS handshake and authentication on the first connection.
+The API therefore uses **20 s** for `mongodb+srv` connections and **5 s** for local
+ones, overridable with:
+
+```powershell
+$env:MongoDB__ServerSelectionTimeoutSeconds='30'
+```
+
+Before blaming the app, prove the string and the network with a client that waits
+longer than the API does:
+
+```powershell
+mongosh "mongodb+srv://user:password@cluster.xxxxx.mongodb.net/" --eval "db.runCommand({ping:1})"
+```
+
+| Result | Meaning |
+| --- | --- |
+| `{ ok: 1 }` | string is fine — if the API still fails, raise the timeout above |
+| `Authentication failed` | wrong database user or password (URL-encode `$ & @ : / ? #`) |
+| `Server selection timed out` / `connection timed out` | Atlas → **Network Access** has not allowed this IP; free clusters also **pause** after inactivity — resume it |
+| `connection string is not valid` | a literal `<` `>` left in, or an underscore in the host (DNS forbids `_`) |
+
+`MongoDB__DatabaseName` decides *which* database inside the cluster is used. The
+app defaults to `MobileAppDB`; set it to `FishGo` to write into a database you
+created by hand. Data Explorer showing an empty database usually means the API is
+writing to the other one — check `$env:MongoDB__DatabaseName` in the window that is
+actually running the API.
