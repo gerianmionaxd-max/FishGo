@@ -8,6 +8,13 @@ namespace MobileApp.API.Data
     {
         public IMongoDatabase Database { get; }
 
+        /// <summary>
+        /// How long the driver waits for a server before giving up. Local
+        /// connections use 5 s, remote (mongodb+srv) ones 20 s, and
+        /// MongoDB:ServerSelectionTimeoutSeconds overrides both.
+        /// </summary>
+        public TimeSpan ServerSelectionTimeout { get; }
+
         public IMongoCollection<ConnectionTest> ConnectionTests { get; }
 
         public IMongoCollection<Seller> Sellers { get; }
@@ -32,11 +39,31 @@ namespace MobileApp.API.Data
 
             // The driver waits 30 seconds by default before admitting the server is
             // down, which made every request look like a hung API (and blew the
-            // app's own 30 s HTTP timeout). Five seconds is enough to tell the
-            // difference between "slow" and "mongod is not running".
+            // app's own 30 s HTTP timeout).
+            //
+            // How long is right depends on the target: a local mongod answers in
+            // milliseconds, while a remote Atlas cluster pays for a DNS SRV lookup,
+            // a TLS handshake and authentication on every cold connection. Five
+            // seconds is honest for localhost and a false alarm for mongodb+srv, so
+            // the value follows the target and stays overridable.
+            int? configuredSeconds = int.TryParse(
+                configuration["MongoDB:ServerSelectionTimeoutSeconds"],
+                out int parsedSeconds) && parsedSeconds > 0
+                    ? parsedSeconds
+                    : null;
+
+            TimeSpan selectionTimeout = TimeSpan.FromSeconds(
+                configuredSeconds
+                ?? (connectionString.StartsWith(
+                        "mongodb+srv", StringComparison.OrdinalIgnoreCase)
+                            ? 20
+                            : 5));
+
+            ServerSelectionTimeout = selectionTimeout;
+
             var settings = MongoClientSettings.FromConnectionString(connectionString);
-            settings.ServerSelectionTimeout = TimeSpan.FromSeconds(5);
-            settings.ConnectTimeout = TimeSpan.FromSeconds(5);
+            settings.ServerSelectionTimeout = selectionTimeout;
+            settings.ConnectTimeout = selectionTimeout;
 
             var client = new MongoClient(settings);
 

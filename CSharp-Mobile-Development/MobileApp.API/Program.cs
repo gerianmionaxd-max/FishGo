@@ -37,9 +37,12 @@ app.Lifetime.ApplicationStarted.Register(() =>
     {
         try
         {
-            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-
             var context = app.Services.GetRequiredService<MongoDbContext>();
+
+            // Give the client its own window plus a couple of seconds, so a slow
+            // Atlas handshake is reported as slow rather than as unreachable.
+            using var timeout = new CancellationTokenSource(
+                context.ServerSelectionTimeout + TimeSpan.FromSeconds(2));
 
             await context.Database.RunCommandAsync<BsonDocument>(
                 new BsonDocument("ping", 1),
@@ -50,12 +53,21 @@ app.Lifetime.ApplicationStarted.Register(() =>
         }
         catch (Exception ex)
         {
+            string hint = connectionString.StartsWith(
+                "mongodb+srv", StringComparison.OrdinalIgnoreCase)
+                    ? "Atlas: add this machine's IP under Network Access " +
+                      "(allow 0.0.0.0/0 while developing), make sure the cluster is " +
+                      "not paused, and check the database user's password."
+                    : "Start mongod, or point MongoDB__ConnectionString at a " +
+                      "reachable server.";
+
             app.Logger.LogError(
                 ex,
-                "MongoDB is NOT reachable at {ConnectionString}. " +
-                "Sign-in and every data request will fail until mongod is running " +
-                "(or MongoDB__ConnectionString points at a reachable server).",
-                connectionString);
+                "MongoDB is NOT reachable at {ConnectionString} after {Timeout}. " +
+                "Sign-in and every data request will fail until this is fixed. {Hint}",
+                connectionString,
+                context.ServerSelectionTimeout,
+                hint);
         }
     });
 });
