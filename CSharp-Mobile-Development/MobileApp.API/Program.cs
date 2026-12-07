@@ -35,14 +35,19 @@ app.Lifetime.ApplicationStarted.Register(() =>
 
     _ = Task.Run(async () =>
     {
+        // Declared outside the try so the catch block can report how long it waited.
+        TimeSpan waited = TimeSpan.Zero;
+
         try
         {
             var context = app.Services.GetRequiredService<MongoDbContext>();
 
+            waited = context.ServerSelectionTimeout;
+
             // Give the client its own window plus a couple of seconds, so a slow
             // Atlas handshake is reported as slow rather than as unreachable.
             using var timeout = new CancellationTokenSource(
-                context.ServerSelectionTimeout + TimeSpan.FromSeconds(2));
+                waited + TimeSpan.FromSeconds(2));
 
             await context.Database.RunCommandAsync<BsonDocument>(
                 new BsonDocument("ping", 1),
@@ -66,7 +71,7 @@ app.Lifetime.ApplicationStarted.Register(() =>
                 "MongoDB is NOT reachable at {ConnectionString} after {Timeout}. " +
                 "Sign-in and every data request will fail until this is fixed. {Hint}",
                 connectionString,
-                context.ServerSelectionTimeout,
+                waited,
                 hint);
         }
     });
