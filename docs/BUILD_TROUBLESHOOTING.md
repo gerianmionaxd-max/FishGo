@@ -221,3 +221,69 @@ app defaults to `MobileAppDB`; set it to `FishGo` to write into a database you
 created by hand. Data Explorer showing an empty database usually means the API is
 writing to the other one — check `$env:MongoDB__DatabaseName` in the window that is
 actually running the API.
+
+## Emulator frozen: boot splash, or `Can't find service: package`
+
+```
+error XA0010: Performing Incremental Install
+  adb.exe: failed to install … cmd: Can't find service: package
+```
+
+`Can't find service: package` does not mean the APK is bad. It means Android's
+`system_server` is not running inside the emulator, so there is no package manager
+to install into. The window usually shows the four coloured dots of the boot splash,
+and `getprop sys.boot_completed` may even print `1` — a leftover from the partial
+boot. The framework died after the system property was set.
+
+Confirm the diagnosis before changing the app:
+
+```powershell
+adb shell service check package     # "Service package: not found"  => dead framework
+adb shell getprop sys.boot_completed
+```
+
+### Recovery
+
+```powershell
+# 1. Stop everything that holds the device
+adb kill-server
+Get-Process qemu-system-x86_64, emulator -ErrorAction SilentlyContinue | Stop-Process -Force
+
+# 2. Clear stale AVD locks (they survive a crash and block the next boot)
+Remove-Item "$env:USERPROFILE\.android\avd\YOUR_AVD_NAME.avd\*.lock" -Recurse -Force -ErrorAction SilentlyContinue
+
+# 3. Cold boot — no snapshot, so nothing broken is restored
+$emu = "$env:LOCALAPPDATA\Android\Sdk\emulator\emulator.exe"
+adb start-server
+& $emu -avd YOUR_AVD_NAME -gpu host -no-snapshot-load
+```
+
+Wait for the launcher, not for the window:
+
+```powershell
+adb wait-for-device
+adb shell service check package        # "Service package: found"
+adb shell getprop sys.boot_completed   # 1
+adb shell dumpsys window | Select-String mCurrentFocus   # a launcher, not the splash
+```
+
+Then `adb reverse tcp:5120 tcp:5120` and build again. If the same freeze returns on
+the next boot, add `-wipe-data` once; if it still returns, the system image itself is
+the problem — recreate the AVD (see below).
+
+### Why API 37 images do this
+
+Preview system images (`android-37`) ship immature `system_server` builds that
+crash-loop on some hosts. The app targets `SupportedOSPlatformVersion` 24.0, so any
+image from API 24 up runs it. Prefer a stable image — API 35 or 36 — for day-to-day
+work:
+
+```powershell
+$sdk = "$env:LOCALAPPDATA\Android\Sdk"
+& "$sdk\cmdline-tools\latest\bin\sdkmanager.bat" "system-images;android-35;google_apis_playstore;x86_64"
+& "$sdk\cmdline-tools\latest\bin\avdmanager.bat" create avd -n FishGo_API35 `
+    -k "system-images;android-35;google_apis_playstore;x86_64" -d pixel_6
+& "$sdk\emulator\emulator.exe" -avd FishGo_API35 -gpu host
+```
+
+Or use Device Manager in Visual Studio: **Add a device → Pixel 6 → API 35**.
